@@ -1,7 +1,9 @@
 [project]
 name = "coursebind"
 version = "2.0.0"
+readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
 description = "AI-assisted bilingual course authoring and publishing toolkit"
 requires-python = ">=3.12"
 dependencies = [
@@ -9,6 +11,11 @@ dependencies = [
     "mistune>=3.0,<4",
     "playwright>=1.49,<2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/bbscsj/CourseBind"
+Repository = "https://github.com/bbscsj/CourseBind"
+Issues = "https://github.com/bbscsj/CourseBind/issues"
 
 [project.scripts]
 coursebind = "coursebind.coursebind:cli"

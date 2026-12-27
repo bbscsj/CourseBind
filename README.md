@@ -1,5 +1,7 @@
 # CourseBind
 
+[![CI](https://github.com/bbscsj/CourseBind/actions/workflows/demo.yml/badge.svg)](https://github.com/bbscsj/CourseBind/actions/workflows/demo.yml) [![Release](https://img.shields.io/github/v/release/bbscsj/CourseBind)](https://github.com/bbscsj/CourseBind/releases) [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 **AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v2.0.0 · [MIT](LICENSE)
 
 一份來源，多種教材。 / One source. Multiple learning resources.
@@ -9,6 +11,8 @@
 CourseBind turns one bilingual course file into instructor guides, student handbooks, exercises, question banks, PowerPoint slides and two offline websites. Edit JSON directly or start with a topic in VS Code Copilot or Codex.
 
 [入門手冊 / Quick start](docs/Start_Here.html) · [AI 編寫與續作 / AI authoring](docs/AI_Authoring.md) · [欄位與維護 / Field guide](docs/Authoring.md) · [課程規格 / Course standard](docs/CourseBind_Standard.md)
+
+[GitHub 發行流程 / GitHub release process](docs/Releasing.md)
 
 ## 安裝命令列工具 · Install the CLI
 
