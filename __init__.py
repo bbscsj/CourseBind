@@ -1,0 +1,1 @@
+"""CourseBind installed package."""

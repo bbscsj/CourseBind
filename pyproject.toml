@@ -1,7 +1,7 @@
 [project]
 name = "coursebind"
 version = "2.0.0"
-license = {file = "LICENSE"}
+license = "MIT"
 description = "AI-assisted bilingual course authoring and publishing toolkit"
 requires-python = ">=3.12"
 dependencies = [
@@ -10,16 +10,76 @@ dependencies = [
     "playwright>=1.49,<2",
 ]
 
-# Install dependencies in the client environment. Run scripts from the workspace.
+[project.scripts]
+coursebind = "coursebind.coursebind:cli"
+
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = []
+packages = ["coursebind"]
+package-dir = {coursebind = "."}
+include-package-data = false
 
-[tool.uv]
-package = false
+[tool.setuptools.package-data]
+coursebind = [
+    ".agents/skills/coursebind/SKILL.md",
+    ".github/copilot-instructions.md",
+    ".github/prompts/coursebind-generate.prompt.md",
+    ".github/prompts/coursebind-plan.prompt.md",
+    ".github/prompts/coursebind-review.prompt.md",
+    ".github/skills/coursebind/SKILL.md",
+    ".vscode/extensions.json",
+    ".vscode/settings.json",
+    "AGENTS.md",
+    "LICENSE",
+    "NOTICE.md",
+    "docs/Authoring.md",
+    "docs/CourseBind_Standard.md",
+    "docs/Start_Here.html",
+    "docs/ai_authoring/CONTENT.md",
+    "docs/ai_authoring/REVIEW.md",
+    "docs/ai_authoring/WORKFLOW.md",
+    "docs/ai_authoring/plan.example.json",
+    "examples/starter/course.json",
+    "pyproject.toml",
+    "templates/Course.md",
+    "templates/Presentation.pptx",
+    "templates/module/Assessment_Link.md",
+    "templates/module/Instructor_Guide.md",
+    "templates/module/Lab_Guide.md",
+    "templates/module/Module_Specification.md",
+    "templates/module/Practical_Assessment_Link.md",
+    "templates/module/Presentation_Outline.md",
+    "templates/module/Student_Handbook.md",
+    "templates/module/lab/worksheet.md",
+    "templates/training.py",
+    "tooling/README.md",
+    "tooling/authoring_tools.py",
+    "tooling/bundle.json",
+    "tooling/extensions.py",
+    "tooling/publishing.py",
+    "tooling/runtime/.gitignore",
+    "tooling/runtime/md2html_tool/README.md",
+    "tooling/runtime/md2html_tool/__init__.py",
+    "tooling/runtime/md2html_tool/__main__.py",
+    "tooling/runtime/md2html_tool/converter.py",
+    "tooling/runtime/md2html_tool/renderer.py",
+    "tooling/runtime/md2html_tool/vendor/LICENSE",
+    "tooling/runtime/md2html_tool/vendor/THIRD_PARTY_NOTICES",
+    "tooling/runtime/md2html_tool/vendor/mermaid.min.js",
+    "tooling/runtime/site_builder/README.md",
+    "tooling/runtime/site_builder/__init__.py",
+    "tooling/runtime/site_builder/__main__.py",
+    "tooling/runtime/site_builder/builder.py",
+    "tooling/runtime/site_builder/profiles/instructor.json",
+    "tooling/runtime/site_builder/profiles/student.json",
+    "tooling/runtime/tests/test_md2html.py",
+    "tooling/runtime/tests/test_site_builder.py",
+    "tooling/schemas/course.schema.json",
+    "tooling/schemas/course_request.schema.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

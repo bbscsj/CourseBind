@@ -1,6 +1,9 @@
 """Local bilingual course drafts. Run python3 -B coursebind.py --help."""
 from pathlib import Path
-from tooling import publishing as pub, extensions as ext
+if __package__:
+    from .tooling import publishing as pub, extensions as ext, authoring_tools
+else:
+    from tooling import publishing as pub, extensions as ext, authoring_tools
 import argparse, json, re, shutil, subprocess, sys, os, tempfile, zipfile
 import xml.etree.ElementTree as ET
 
@@ -107,7 +110,7 @@ def course_home(course, data, curriculum):
                 RUBRICS=quantity(n,'rubric'),GATES=quantity(len(curriculum['stages']),'gate'),
                 PROJECTS=register_scope(cap/'Project_Catalog.md','project') if enabled_cap else '',
                 DELIVERABLES=register_scope(cap/'Deliverable_Register.md','deliverable') if enabled_cap else '')
-    template=read(ROOT/'templates/Course.md')
+    template=read(course/'templates/Course.md')
     template=ext.home(template,data)
     return re.sub(r'@([A-Z]+)@',lambda m:str(fields[m[1]]),template)
 
@@ -142,7 +145,7 @@ def render(root,data,course):
         put(root/name,value)
     mods=data['modules']
     stages={s['id']:s for s in data['stages']}
-    profile=default_profile('student')
+    profile=default_profile('student',course)
     profile.update(title=data['name']+' · 學員草案 / Student draft',pages=[PM+'/Curriculum_Overview.md',PM+'/Training_Schedule.md','01_Admission_Assessment/Pre_Course_Requirements.md'],attachments=[],copy=[])
     curriculum={'name':data['name'],'version':'draft','stages':data['stages'],'total_hours':data['total_hours'],
                 'modules':[{k:m[k] for k in ('id','stage','title_zh','title_en','hours','topics','practice','evidence')} for m in mods]}
@@ -181,7 +184,7 @@ def render(root,data,course):
             for role, rel in ext.ROLES.items():
                 if not ext.enabled(data,role):
                     continue
-                t=ROOT/'templates/module'/rel
+                t=course/'templates/module'/rel
                 text=read(t).format(**m,name=name,topic=' / '.join(m['topics']))
                 text=ext.adjust(text,role,data,m)
                 write(d+'/'+rel,ext.document(course,m,rel,text))
@@ -211,7 +214,7 @@ def render(root,data,course):
             continue
         overview+=f'\n## {j}. {title}\n\n{PENDING}\n'
     write(PM+'/Curriculum_Overview.md',overview)
-    instructor=dict(default_profile('instructor'),copy=[],pages=['README.md']+[f'{n:02}_*/**/*.md' for n in range(9)],title=data['name']+' · 講師草案 / Instructor draft')
+    instructor=dict(default_profile('instructor',course),copy=[],pages=['README.md']+[f'{n:02}_*/**/*.md' for n in range(9)],title=data['name']+' · 講師草案 / Instructor draft')
     instructor['attachments']=['02_Training_Modules/**/*.pptx','02_Training_Modules/**/fixture.json']
     profiles={'student':profile,'instructor':instructor}
     ext.resources(root,course,data,profiles)
@@ -278,7 +281,10 @@ def create(dest,data,base=None):
             (r/target).parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(source,r/target)
         shutil.copyfile(BUNDLE/'.gitignore',r/'.gitignore')
-        put(r/'pyproject.toml',read(ROOT/'pyproject.toml').replace('name = "coursebind"',f'name = "{data["prefix"].lower()}-training"'))
+        # Standalone courses install dependencies without registering a second CLI.
+        project = read(ROOT/'pyproject.toml').split('[project.scripts]', 1)[0]
+        project += '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n\n[tool.setuptools]\npy-modules = []\n'
+        put(r/'pyproject.toml',project.replace('name = "coursebind"',f'name = "{data["prefix"].lower()}-training"'))
         for name in ['AGENTS.md','.github/copilot-instructions.md','.vscode/extensions.json','.vscode/settings.json','docs/CourseBind_Standard.md']:
             put(r/name,read(ROOT/name).replace('./tooling/README.md','./TOOLING.md'))
         put(r/'.vscode/launch.json',launch())
@@ -447,8 +453,8 @@ def preview(r,p):
     run(r,'md2html_tool',str(p.resolve()),'-o',str(out))
     print(out)
 
-def default_profile(name):
-    return load((ROOT/'defaults' if (ROOT/'defaults').exists() else BUNDLE/'site_builder/profiles')/(name+'.json'))
+def default_profile(name, course):
+    return load((course/'defaults' if (course/'defaults').exists() else BUNDLE/'site_builder/profiles')/(name+'.json'))
 
 def tasks(course=False):
     entries=[('同步草案 / Sync',['sync']),('檢查草案 / Check',['check']),('建置兩版 / Build',['build']),('驗證兩版 / Verify',['verify']),('預覽目前講義 / Preview',['preview','${file}'])] if course else [('核對內附檔案 / Baseline',['baseline']),('建立課程 / Create',['create','examples/starter/course.json','courses/${input:folder}']),('建立示範 / Demo',['create','examples/OPS.json','courses/OPS']),('驗證工具 / Tests',['test'])]
@@ -468,7 +474,9 @@ def main():
     for name in ('baseline','create','check','sync','build','verify','preview','test','pptx','slides','policy','banks','preflight'):
         a=sub.add_parser(name)
         if name=='create':
-            a.add_argument('spec',type=Path); a.add_argument('dest',type=Path)
+            a.add_argument('spec', type=Path, nargs='?', default=ROOT/'examples/starter/course.json',
+                           help='課程 JSON，預設使用入門範例 / Course JSON (default: starter)')
+            a.add_argument('dest', type=Path)
         if name in ('preview','pptx'):
             a.add_argument('file',type=Path)
     for name in ('progress','assemble'):
@@ -480,50 +488,50 @@ def main():
     export.add_argument('format',choices=['pptx'])
     a=ap.parse_args()
     if a.cmd in ('progress','assemble'):
-        from tooling import authoring_tools
         return authoring_tools.run(a,sys.modules[__name__])
-    if a.cmd in ('sync','check','build','verify','policy','banks','preflight','slides','export'):
-        require(all(not p.is_symlink() for p in ROOT.rglob('*') if not {'.git','.venv','node_modules'}.intersection(p.parts)),'請先移除課程內的符號連結或改用一般檔案')
+    workspace = Path.cwd().resolve() if __package__ else ROOT
+    if a.cmd in ('sync','check','build','verify','policy','banks','preflight','slides','export','preview'):
+        require((workspace/'defaults').is_dir(),'請在已建立的課程資料夾執行 / Run inside a generated course')
+        require(all(not p.is_symlink() for p in workspace.rglob('*') if not {'.git','.venv','node_modules'}.intersection(p.parts)),'請先移除課程內的符號連結或改用一般檔案')
     if a.cmd in ('create','baseline'):
         baseline()
         if a.cmd=='create':
             create(a.dest.absolute(),load(a.spec),a.spec.resolve().parent)
     elif a.cmd=='test':
-        require(BUNDLE.exists(),'請在規範包執行')
+        require((ROOT/'tests').is_dir() and BUNDLE.exists(),'請從原始碼執行 / Run tests from the source checkout')
         run(ROOT,'unittest','discover','-s','tests','-v')
         run(ROOT/'tooling','unittest','discover','-s','tests','-v')
         subprocess.run([sys.executable,'-B','-m','unittest','test_md2html','test_site_builder'],cwd=BUNDLE,env=dict(os.environ,PYTHONPATH='tests'),check=True)
     elif a.cmd=='pptx':
         print(pptx(a.file),'slides')
     elif a.cmd=='preview':
-        preview(ROOT,a.file)
+        preview(workspace,a.file)
     else:
-        require((ROOT/'defaults').is_dir(),'請在已建立的課程資料夾執行')
-        data=load(ROOT/'course.json')
+        data=load(workspace/'course.json')
         data=validate(data)
         if a.cmd=='policy':
-            dest=ROOT/'assessment_policy.proposed.json'
+            dest=workspace/'assessment_policy.proposed.json'
             put(dest,pub.proposal(data))
             print('待審草稿',dest)
         elif a.cmd=='banks':
-            check(ROOT)
-            pub.bank_action(ROOT,data,KINDS,'write')
+            check(workspace)
+            pub.bank_action(workspace,data,KINDS,'write')
         elif a.cmd in ('slides','export'):
             if not ext.enabled(data,'slides'):
                 return
-            check(ROOT)
-            pub.slides(ROOT,data,folder,pptx)
-            sync(ROOT,data)
-            check(ROOT)
+            check(workspace)
+            pub.slides(workspace,data,folder,pptx)
+            sync(workspace,data)
+            check(workspace)
         elif a.cmd=='preflight':
-            check(ROOT,True)
-            pub.preflight(ROOT,data,folder,KINDS)
+            check(workspace,True)
+            pub.preflight(workspace,data,folder,KINDS)
         elif a.cmd=='sync':
-            sync(ROOT,load(ROOT/'course.json'))
+            sync(workspace,load(workspace/'course.json'))
         elif a.cmd=='build':
-            build(ROOT)
+            build(workspace)
         else:
-            check(ROOT,a.cmd=='verify')
+            check(workspace,a.cmd=='verify')
 
 def cli():
     try:

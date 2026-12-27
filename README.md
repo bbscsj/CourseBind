@@ -10,6 +10,27 @@ CourseBind turns one bilingual course file into instructor guides, student handb
 
 [入門手冊 / Quick start](docs/Start_Here.html) · [AI 編寫與續作 / AI authoring](docs/AI_Authoring.md) · [欄位與維護 / Field guide](docs/Authoring.md) · [課程規格 / Course standard](docs/CourseBind_Standard.md)
 
+## 安裝命令列工具 · Install the CLI
+
+在 Python 3.12 以上的虛擬環境中，從原始碼根目錄執行 `python -m pip install .`，或用 `python -m pip install /path/to/coursebind-2.0.0-py3-none-any.whl` 安裝本機 wheel。安裝後可在任意可寫入的資料夾執行下列指令。
+
+In a Python 3.12+ virtual environment, run `python -m pip install .` from the source root or install a local wheel with `python -m pip install /path/to/coursebind-2.0.0-py3-none-any.whl`. Run the following in any writable directory.
+
+```sh
+coursebind baseline
+coursebind create MyCourse
+cd MyCourse
+coursebind sync
+coursebind check
+coursebind export pptx
+coursebind build
+coursebind verify
+```
+
+省略 JSON 時會使用內附範例。自訂課程請用 `coursebind create my-course.json MyCourse`。建置時請在課程根目錄執行。可用 `python -m coursebind` 代替 `coursebind`。獨立課程保留 `python coursebind.py` 入口。使用 Mermaid 時另執行 `python -m playwright install chromium`。
+
+Omit the JSON to use the bundled starter, or run `coursebind create my-course.json MyCourse` for your own course. Run build commands from the generated course root. You can use `python -m coursebind` in place of `coursebind`. Standalone courses retain `python coursebind.py`. For Mermaid diagrams, also run `python -m playwright install chromium`.
+
 ## 2.0 多語課程 · Multilingual courses
 
 [天氣紀錄範例](examples/reading/course.json) 示範三語標題、自訂教學活動、討論講義與分版附件。這門課沒有實驗，簡報含兩道課堂提問。舊版課程仍可使用原本的輸入格式。

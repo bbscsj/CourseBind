@@ -44,3 +44,9 @@ Verified both sites and PPTX export with the weather course.
 WX-101 共 8 頁，最後兩頁的解答放在講師備註。因本機 LibreOffice 缺少中文字型，另用其他渲染器檢視版面。尚未在 PowerPoint 中測試。
 
 WX-101 has eight slides. Answers for the final two questions appear in speaker notes. Local LibreOffice lacked Chinese fonts, so we checked the layout with another renderer. Native PowerPoint testing is pending.
+
+## Python 套件 · Python package
+
+從原始碼發行包建置 wheel，在全新虛擬環境安裝後於專案外執行。核對套件內 58 個檔案及 27 項基準摘要。內附入門課程和自訂天氣課程均通過 PPTX、學員版與講師版網站建置及驗證。另以獨立課程的 coursebind.py 複驗。
+
+Built the wheel from the source distribution, installed it into a fresh virtual environment and ran it outside the checkout. Verified 58 package files and 27 baseline hashes. The bundled starter and custom weather course both passed PPTX generation and both website builds and checks. Also checked the standalone coursebind.py entry point.

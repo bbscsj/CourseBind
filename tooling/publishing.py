@@ -32,7 +32,7 @@ def bilingual(s):
     return bool(re.search('[一-鿿]',s) and re.search('[a-zA-Z]{2,}',s))
 
 def quality(data):
-    from tooling.extensions import bilingual as requires_both
+    from .extensions import bilingual as requires_both
     dual=requires_both(data)
     seen=set()
     for m in data['modules']:
