@@ -1,15 +1,19 @@
 [project]
 name = "coursebind"
-version = "1.0.0"
+version = "2.0.0"
 license = {file = "LICENSE"}
 description = "AI-assisted bilingual course authoring and publishing toolkit"
 requires-python = ">=3.12"
 dependencies = [
+    "jsonschema>=4.20,<5",
     "mistune>=3.0,<4",
     "playwright>=1.49,<2",
 ]
 
 # Install dependencies in the client environment. Run scripts from the workspace.
+[project.optional-dependencies]
+export = ["pypandoc-binary>=1.15,<2"]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

@@ -31,7 +31,7 @@ class DistributionTests(unittest.TestCase):
                 path.write_bytes((original / rel).read_bytes())
             for name in ('tooling/bundle.json', 'AGENTS.md', 'docs/CourseBind_Standard.md', 'docs/Start_Here.html',
                          'NOTICE.md', 'LICENSE', 'tooling/schemas/course.schema.json', 'pyproject.toml', 'coursebind.py', 'templates/training.py',
-                         'tooling/publishing.py', 'tooling/authoring_tools.py', 'tooling/schemas/course_request.schema.json',
+                         'tooling/extensions.py', 'tooling/publishing.py', 'tooling/authoring_tools.py', 'tooling/schemas/course_request.schema.json',
                          'tooling/README.md', 'docs/Authoring.md'):
                 t.put(root / name, t.read(original / name))
             import shutil

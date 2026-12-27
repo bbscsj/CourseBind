@@ -1,0 +1,31 @@
+{
+  "schema_version": "2.0.0",
+  "name": "閱讀天氣紀錄 / Reading weather records",
+  "goal": "從紀錄分辨觀察與推論。 / Distinguish observations from inferences.",
+  "prefix": "WX",
+  "locales": ["zh-TW", "en", "ja"],
+  "default_locale": "zh-TW",
+  "metadata": {"author":"CourseBind","license":"MIT","audience":"初學者 / Beginners"},
+  "delivery_mode": "classroom",
+  "total_hours": 1,
+  "features": {"lab":false,"capstone":false,"slides":false},
+  "stages": [{"id":1,"title":{"zh-TW":"觀察","en":"Observation","ja":"観察"},"hours":1}],
+  "course_assets": [{"source":"weather.csv","target":"weather.csv","editions":["student","instructor"],"license":"MIT"}],
+  "modules": [{
+    "id":"WX-101","stage":1,"hours":1,
+    "title":{"zh-TW":"讀懂缺測值","en":"Missing observations","ja":"欠測値を読む"},
+    "delivery_mix":{"theory":0.25,"discussion":0.5,"assessment":0.25},
+    "topics":["降雨量 / Rainfall","缺測 / Missing data"],
+    "objective":"辨識零值與缺測。 / Distinguish a zero from a missing reading.",
+    "knowledge":"零是量測結果。空白表示沒有紀錄，不能當成零。 / Zero is a measurement. A blank records no observation.",
+    "case":"星期一雨量為零，星期二儀器故障。只能說星期一沒有量到雨。 / Monday recorded zero. The sensor failed Tuesday. Only Monday has a known reading.",
+    "selfcheck":"哪一天有有效的觀察？ / Which day has a valid observation?",
+    "source":"自製教學資料 / Synthetic classroom data",
+    "qa":[
+      {"type":"single_choice","question":"哪天沒有讀數？ / Which day lacks a reading?","options":["週一 / Monday","週二 / Tuesday"],"answer":"週二 / Tuesday"},
+      {"type":"essay","question":"可以計算兩日平均嗎？ / Can we compute the two-day mean?","answer":"缺少第二天的觀察，無法算出兩天的實際平均。 / The missing observation prevents an exact two-day mean."}
+    ],
+    "documents":{"student_handbook":{"mode":"extended","file":"discussion.md"}},
+    "assets":[{"type":"solution","source":"notes.txt","target":"notes.txt","editions":["instructor"]}]
+  }]
+}

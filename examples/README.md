@@ -2,6 +2,7 @@
 
 | 範例 / Example | 輸入 / Input | 適用情境 / Use case |
 |---|---|---|
+| 天氣紀錄 / Weather | [多語閱讀 / Multilingual reading](reading/course.json) | 討論、附件與彈性評量 / Discussion, attachments and flexible quizzes |
 | 起始範本 / Starter | [需求 / Brief](starter/course_request.json) · [單一模組 / One module](starter/course.json) | 複製後編寫自己的課程 / Copy to start a course |
 | OPS 收貨核對 / Receiving | [兩個模組 / Two modules](OPS.json) | 第一次建立課程、檢查環境 / First build and environment check |
 | GAI 生成式 AI 基礎 / Generative AI | [需求 / Brief](GAI/course_request.json) · [完整課程 / Full course](GAI/course.json) | 比較講師、學員與簡報的內容 / Compare both editions and slides |

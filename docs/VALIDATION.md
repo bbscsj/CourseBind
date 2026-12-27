@@ -1,4 +1,4 @@
-# CourseBind 1.0.0 驗證 · Validation
+# CourseBind 2.0.0 驗證 · Validation
 
 在 macOS、Python 3.12.9 的獨立虛擬環境中，依 pyproject.toml 安裝 Mistune 3.4.0 與 Playwright 1.66.1，使用本機 Chromium。
 
@@ -7,7 +7,7 @@ Tested on macOS with Python 3.12.9 in an isolated virtual environment using Mist
 | 檢查 / Check | 結果 / Result |
 |---|---|
 | python coursebind.py baseline | 27 份內附工具及範本符合摘要<br>All 27 bundled tools and templates matched their recorded hashes. |
-| python coursebind.py test | 35 項課程及封裝、1 項瀏覽器整合、25 項轉換器及網站測試通過<br>35 course and packaging tests, one browser integration test and 25 renderer and site tests passed. |
+| python coursebind.py test | 46 項課程及封裝、1 項瀏覽器整合、25 項轉換器及網站測試通過<br>46 course and packaging tests, one browser integration test and 25 renderer and site tests passed. |
 | 合成範例 / OPS sample | 2 份簡報、學員與講師網站均可在本機產生及核對<br>Generated and checked two decks and both site editions locally. |
 
 測試涵蓋跨工作階段接續、課綱不符、手工修改衝突、未列入清單的檔案、答案分版、站內連結、圖表渲染及過期輸出。範例刻意保留核准欄位空白，preflight 應阻止正式發行。
@@ -34,3 +34,9 @@ Windows and live AI client sessions were not tested. Automated checks do not rep
 重建示範後，127 頁 HTML 在 390 與 1280 像素寬度均未出現整頁橫向溢出。測試目錄開關與五種網頁預覽。使用本機渲染器查看六份簡報，核對 36 頁的文字與講師備註。簡報主題圖置於兩個版面的背景，文字仍為可編輯的欄位。未使用 Microsoft PowerPoint 原生程式驗證。
 
 None of the 127 HTML pages overflowed horizontally at 390 or 1280 pixels. Checked the contents toggle and five web previews. Locally rendered all six decks and checked slide text and speaker notes across 36 slides. Both layouts use background artwork and editable text. Native Microsoft PowerPoint was not tested.
+
+## 2.0 閱讀課程 · Reading course
+
+以天氣紀錄範例建立獨立課程，驗證兩版網站、PDF、DOCX 和 EPUB。抽查兩版標題與講師解答分離。未測試所有閱讀器或每頁版面。
+
+Built the weather course and verified both websites. Checked titles and answer separation in PDF, DOCX and EPUB for both editions. Reader compatibility and page layout were not exhaustively tested.

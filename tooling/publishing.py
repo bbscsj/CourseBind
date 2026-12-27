@@ -32,26 +32,30 @@ def bilingual(s):
     return bool(re.search('[一-鿿]',s) and re.search('[a-zA-Z]{2,}',s))
 
 def quality(data):
+    from tooling.extensions import bilingual as requires_both
+    dual=requires_both(data)
     seen=set()
     for m in data['modules']:
         i=m['id']
-        need(re.search('[一-鿿]',m['title_zh']) and re.search('[A-Za-z]',m['title_en']),i+' 中英文標題錯誤')
+        need(not dual or re.search('[一-鿿]',m['title_zh']) and re.search('[A-Za-z]',m['title_en']),i+' 中英文標題錯誤')
         for key in ('knowledge','objective','case','practice','exercise','selfcheck','expected','exception','evidence','source'):
+            if not data.get('features',{}).get('lab',True) and key in ('exercise','expected','practice','evidence','exception'):
+                continue
             s=m[key]
-            need(bilingual(s) and not re.search(r'\b(?:TODO|TBD)\b|待填',s,re.I),i+' 缺少中英內容 '+key)
+            need((not dual or bilingual(s)) and not re.search(r'\b(?:TODO|TBD)\b|待填',s,re.I),i+' 缺少中英內容 '+key)
             if key in ('knowledge','case','exercise'):
                 norm=re.sub(r'\s+','',s).casefold()
-                need(len(norm)>=24,i+' 內容過短 '+key)
+                need(not dual or len(norm)>=24,i+' 內容過短 '+key)
         signature=tuple(re.sub(r'\s+','',m[k]).casefold() for k in ('knowledge','case','exercise'))
         need(signature not in seen,i+' 核心知識、案例與練習全部重複')
         seen.add(signature)
         for j,pair in enumerate(m['qa'],1):
-            need(all(map(bilingual,pair)) and pair[0]!=pair[1],f'{i}-Q{j:02} 請核對雙語問答')
+            need((not dual or all(map(bilingual,pair))) and pair[0]!=pair[1],f'{i}-Q{j:02} 請核對雙語問答')
 
 def proposal(data):
     return dict(status='pending',approved_by='',reference='',course_sha256=fingerprint(data),
                 questions={f"{m['id']}-Q{j:02}":dict(points=None,target_evidence_cl=None)
-                           for m in data['modules'] for j in range(1,6)})
+                           for m in data['modules'] for j in range(1,len(m.get('qa',[]))+1)})
 
 def banks(data,policy,kinds):
     sample=proposal(data)
@@ -69,7 +73,7 @@ def banks(data,policy,kinds):
                 rule=rules[qid]
                 for key in ('points','target_evidence_cl'):
                     need(type(rule[key]) is int and rule[key]>0,qid+' '+key+' 須填正整數')
-                item=dict(id=qid,type=kinds[n-1],target_evidence_cl=rule['target_evidence_cl'],points=rule['points'],question=question)
+                item=dict(id=qid,type=m.get('kinds',kinds)[n-1],target_evidence_cl=rule['target_evidence_cl'],points=rule['points'],question=question)
                 if instructor:
                     item['answer']=answer
                 items.append(item)
@@ -78,6 +82,8 @@ def banks(data,policy,kinds):
     return outputs
 
 def bank_action(root,data,kinds,mode):
+    if not data.get('features',{}).get('quiz',True):
+        return
     p=root/POLICY
     paths=[root/QA/k for k in BANKS]
     if mode=='optional' and not any(x.exists() for x in paths):
@@ -194,7 +200,7 @@ def preflight(root,data,folder,kinds):
     for m in data['modules']:
         if isinstance(m['hours'],str):
             problems.append(m['id']+' 時數待核准 / Hours pending')
-        if not (root/folder(m)/'Presentation.pptx').exists():
+        if data.get('features',{}).get('slides',True) and not (root/folder(m)/'Presentation.pptx').exists():
             problems.append(m['id']+' 缺少簡報 / Missing slides')
     for p in sorted(root.glob('0[0-8]_*/*.*')):
         if p.suffix=='.md' and '負責人、來源、適用範圍與審查日期待填' in read(p):

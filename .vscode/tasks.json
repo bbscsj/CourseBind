@@ -60,13 +60,29 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "多語範例 / Multilingual demo",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-B",
+        "coursebind.py",
+        "create",
+        "examples/reading/course.json",
+        "courses/WX"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     }
   ],
   "inputs": [
     {
       "id": "folder",
       "type": "promptString",
-      "description": "新課程資料夾名稱",
+      "description": "新課程資料夾名稱 / New course folder",
       "default": "NEW"
     }
   ]

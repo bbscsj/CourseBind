@@ -46,6 +46,18 @@ class AuthoringTests(unittest.TestCase):
         self.command('assemble')
         self.assertEqual(len(t.load(status)['pending_hours']), 2)
 
+    def test_extended_handoff(self):
+        self.request.update(metadata={'license':'MIT'},features={'quiz':False},
+                            stage_details=[dict(id=1,title_zh='觀察',title_en='Observe')])
+        (self.d/'course_request.json').write_text(json.dumps(self.request))
+        for i in range(2):
+            self.module(i)
+        self.command('assemble')
+        result=t.load(self.d/'course.json')
+        self.assertEqual(result['metadata']['license'],'MIT')
+        self.assertEqual(result['stages'],self.request['stage_details'])
+        self.assertFalse(result['features']['quiz'])
+
     def test_preserve_changes(self):
         self.module(0)
         self.module(1)

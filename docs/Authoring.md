@@ -12,7 +12,7 @@
 | topics、objective、knowledge | 主題清單、可觀察的學習目標、原理與限制。<br>List topics, observable outcomes, principles and limitations. |
 | case、exercise、practice | 已解示例、另一組練習資料、要求學員採取的步驟。勿把練習解答放進學員欄位。<br>Give a worked example, a different exercise dataset and steps for students. Keep exercise answers out of student-facing fields. |
 | selfcheck、evidence、exception | 自查問題、可核對的交付物、失敗狀況與處置。<br>Specify self-checks, verifiable deliverables and how to handle failures. |
-| expected、qa | expected 是講師參考結果。qa 依知識、情境、判斷、實作、異常排列五組 [題目, 答案]。每個字串均需中英對照。<br>Keep expected results for instructors. Supply five bilingual [question, answer] pairs in order of knowledge, scenario, judgment, practice and exception handling. |
+| expected、qa | expected 是講師參考結果。舊版 qa 依知識、情境、判斷、實作、異常排列五組 [題目, 答案]。每個字串均需中英對照。<br>Keep expected results for instructors. Legacy courses use five bilingual [question, answer] pairs in order of knowledge, scenario, judgment, practice and exception handling. |
 | source | 資料來源、版本、核准狀態。學員可見，勿填內部機密。<br>Provide source, version and approval status. Students can see this field. Exclude confidential information. |
 
 ## 日常指令 / Commands
@@ -72,3 +72,68 @@ Treat course sites as internal drafts until reviewed. The student allowlist come
 課程 README 的雙欄表依序列出課程規格、講師講義、授課簡報、學員教材、實驗、題庫、實作評鑑與專題。各項連至對應索引，交付物另有連結。Sync 依課綱計算時數、題數、模組與階段數，依實際 PPTX 計算份數及頁數。keys 表示答案檔數。請於 04_Capstone_Projects 的 Project_Catalog.md 和 Deliverable_Register.md 以 ID 為第一欄填寫 Markdown 表格（每行首尾使用 |），每筆 ID 唯一。尚無資料時顯示待核准。修改後執行 sync、check、build。
 
 The two-column README index links to the curriculum, instructor guides, decks, handbooks, labs, question banks, practical assessments and capstones. Deliverables have their own link. Sync counts hours, questions, modules and stages from the curriculum and decks and slides from actual PPTX files. Keys counts answer files. In 04_Capstone_Projects, use Markdown tables in Project_Catalog.md and Deliverable_Register.md. Start and end each row with a pipe and put a unique ID first. Empty registers show Pending. Run sync, check and build after editing.
+## 2.0 選用設定 · Optional settings
+
+舊版 OPS 與 GAI 輸入可直接建立新課程。請先備份舊課程，使用新目錄並比對人工修改。若改動教材種類會移除舊檔，sync 會停止。
+
+Create a new course from existing OPS or GAI inputs. Back up the old course and compare manual edits in a fresh directory. Sync stops if disabling features would remove existing material.
+
+### 課程與階段 · Course and stages
+
+- `schema_version` 可填 `2.0.0`。用 `stages` 指定各階段的 id、title_zh、title_en 或 title 語言表。每個階段須至少有一個模組，且代號不重複。<br>
+  Set optional `schema_version` to `2.0.0`. Give each stage a unique id and a bilingual title pair or a title map. Each stage must contain a module.
+- `total_hours`、階段 hours 可省略。數值齊全時自動加總並核對。可用 `pending` 或舊版待核准字串。模組或階段的 `delivery_mix` 以小時為單位，例如 `{"theory": 0.25, "discussion": 0.75}`。活動名稱用小寫英文字母、數字與底線，首字母為英文。<br>
+  Omit total and stage hours to derive them. Known totals must agree. Use `pending` or the legacy pending string for unknown hours. Delivery mix maps activity names to hours. Use lowercase names starting with a letter, optionally followed by digits or underscores.
+- `delivery_mode` 支援 classroom、online、hybrid、self_paced。metadata 可記錄 author、version、license、audience、difficulty 及 prerequisites 陣列。profile 只是分類標記。<br>
+  Select classroom, online, hybrid or self_paced delivery. Metadata records authorship, version, license, audience, difficulty and a list of prerequisites. Profile is a descriptive label.
+- `locales` 如 `["zh-TW","en","ja"]`，`default_locale` 優先顯示。標題 title、課名 name、目標 goal、教材段落、主題及物件題目文字可按語言提供，例如 `{"zh-TW":"觀察","en":"Observation","ja":"観察"}`。每份語言表須含所有指定語言。<br>
+  Localized maps for titles, course name, goal, lesson content, topics and structured question text must cover every declared locale. The default language appears first. Plain strings remain shared. Navigation stays Chinese and English. CourseBind does not translate supplied text.
+
+### 教材與評量 · Materials and assessment
+
+在 features 中設定 handbook、instructor_guide、lab、quiz、slides、capstone。預設全部開啟。關閉 lab 時可省略 exercise、practice、evidence、expected、exception。關閉 quiz 可省略 qa。簡報仍使用五節中英大綱與六頁版型。
+
+All six switches default to true. Disable lab to omit the five practice fields listed above. Disable quiz to omit qa. Slides still require a five-section Chinese and English outline and use a six-slide template.
+
+啟用測驗時至少一題。每題可用舊版陣列，或包含 type、question、answer 的物件。題型支援 single_choice、multiple_choice、true_false、short_answer、scenario、practical、essay。選擇題另需至少兩個不同的 options。答案為講師評閱文字，不自動評分。
+
+An enabled quiz needs at least one item. Mix legacy pairs with objects containing type, question and answer. Choose from the seven types above. Choice questions need at least two distinct options. Answers are instructor reference text for manual review.
+
+### 文件和資源 · Documents and assets
+
+模組 documents 接受 student_handbook、instructor_guide、lab_guide、worksheet、module_specification、presentation_outline、assessment_link、practical_assessment_link，也可用原本的模板檔名。generated 沿用模板，extended 附加段落，custom 完整取代並須以一級標題開頭。file 與 content 二選一。直接填字串等於 custom。
+
+Use the document roles above or their template filenames. Generated uses the template, extended appends Markdown, and custom replaces the document starting with a level-one heading. Supply either file or content for custom and extended documents. A plain string means custom.
+
+```json
+{
+  "documents": {
+    "student_handbook": {"mode":"extended","file":"discussion.md"}
+  },
+  "assets": [
+    {"type":"solution","source":"notes.txt","target":"notes.txt","editions":["instructor"]}
+  ]
+}
+```
+
+來源路徑相對於課程 JSON，建立後改在獨立課程的 inputs/ 維護。course_assets 放在 resources/shared/，模組 assets 放在 resources/模組代號/。每項明列 student 或 instructor，solution 僅限講師。copy 為 false 時不帶入檔案。請使用不含空白的相對路徑，勿使用符號連結。授權與二進位附件須人工檢查。
+
+Source paths are relative to the specification. Maintain copies under inputs/ in the generated course. Shared and module resources use resources/shared/ and resources/MODULE_ID/ respectively. List each edition explicitly. Solutions are instructor-only. Set copy to false to omit the file. Use relative paths without spaces or symlinks. Review rights and binary content manually before sharing.
+
+### 閱讀版匯出 · Reader exports
+
+先建置並驗證網站，再於獨立課程內執行下列指令。可將 student 改為 instructor。安裝 export 選項可使用 DOCX、EPUB。所有格式都使用本機 Chromium。
+
+Build and verify the site first. Run these commands in the standalone course, replacing student with instructor for the instructor edition. Install the export extra for DOCX and EPUB. All formats use local Chromium.
+
+```sh
+python -m pip install ".[export]"
+python -m playwright install chromium
+python coursebind.py export student pdf
+python coursebind.py export student docx
+python coursebind.py export student epub
+```
+
+閱讀版合併該版網站內文，保存在 dist/，不覆寫現有檔案。連結轉文字，未嵌入的圖片以替代文字呈現。附件、影片及簡報請使用網站版本。
+
+Reader editions combine verified page content in dist/ without overwriting existing files. Links become text and non-embedded images use alt text. Use the website for attachments, media and slides.

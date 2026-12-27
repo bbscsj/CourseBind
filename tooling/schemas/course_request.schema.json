@@ -1,18 +1,331 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "required": ["prefix", "name", "goal", "audience", "stages", "modules"],
+  "required": [
+    "prefix",
+    "name",
+    "goal",
+    "audience",
+    "stages",
+    "modules"
+  ],
   "properties": {
-    "prefix": {"type":"string","pattern":"^[A-Z][A-Z0-9]{1,11}$"},
-    "name": {"type":"string","minLength":1},
-    "goal": {"type":"string","minLength":1},
-    "audience": {"type":"string","minLength":1},
-    "stages": {"type":"integer","minimum":1,"maximum":9},
-    "modules": {"type":"integer","minimum":1,"maximum":891},
-    "duration_hours": {"type":"number","exclusiveMinimum":0},
-    "weeks": {"type":"integer","minimum":1},
-    "industry": {"type":"string"},
-    "constraints": {"type":"array","items":{"type":"string"}}
+    "prefix": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{1,11}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stages": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+    },
+    "modules": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 891
+    },
+    "duration_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "weeks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "industry": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "total_hours": {
+      "$ref": "#/definitions/hours"
+    },
+    "course_assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/asset"
+      },
+      "minItems": 0
+    },
+    "delivery_mode": {
+      "enum": [
+        "classroom",
+        "online",
+        "hybrid",
+        "self_paced"
+      ]
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "handbook": {
+          "type": "boolean"
+        },
+        "instructor_guide": {
+          "type": "boolean"
+        },
+        "lab": {
+          "type": "boolean"
+        },
+        "quiz": {
+          "type": "boolean"
+        },
+        "slides": {
+          "type": "boolean"
+        },
+        "capstone": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "default_locale": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "license": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "audience": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "difficulty": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "stage_details": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/stage"
+      },
+      "minItems": 1
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "definitions": {
+    "hours": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "enum": [
+            "pending",
+            "待核准 / Pending"
+          ]
+        }
+      ]
+    },
+    "mix": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "enum": [
+              "pending",
+              "待核准 / Pending"
+            ]
+          }
+        ]
+      }
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "title_zh": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title_en": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "hours": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "enum": [
+                "pending",
+                "待核准 / Pending"
+              ]
+            }
+          ]
+        },
+        "delivery_mix": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "enum": [
+                  "pending",
+                  "待核准 / Pending"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "title_zh",
+            "title_en"
+          ]
+        },
+        {
+          "required": [
+            "title"
+          ]
+        }
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "editions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "student",
+              "instructor"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "copy": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title_zh": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title_en": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "license": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "editions"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

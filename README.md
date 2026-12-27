@@ -1,6 +1,6 @@
 # CourseBind
 
-**AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v1.0.0 · [MIT](LICENSE)
+**AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v2.0.0 · [MIT](LICENSE)
 
 一份來源，多種教材。 / One source. Multiple learning resources.
 
@@ -9,6 +9,24 @@
 CourseBind turns one bilingual course file into instructor guides, student handbooks, exercises, question banks, PowerPoint slides and two offline websites. Edit JSON directly or start with a topic in VS Code Copilot or Codex.
 
 [入門手冊 / Quick start](docs/Start_Here.html) · [AI 編寫與續作 / AI authoring](docs/AI_Authoring.md) · [欄位與維護 / Field guide](docs/Authoring.md) · [課程規格 / Course standard](docs/CourseBind_Standard.md)
+
+## 2.0 多語課程 · Multilingual courses
+
+[天氣紀錄範例](examples/reading/course.json) 示範三語標題、自訂教學活動、討論講義與分版附件。這門課只有兩題，沒有實驗和簡報。舊版課程仍可使用原本的輸入格式。
+
+The [weather example](examples/reading/course.json) uses titles in three languages, custom activities, an external reading and separate resources for each edition. It has two questions and no lab or slides. Existing 1.0 inputs still work.
+
+完成下方環境設定後，在專案根目錄執行。 / After the setup below, run from the project root.
+
+```sh
+python coursebind.py create examples/reading/course.json courses/WX
+cd courses/WX
+python coursebind.py build
+python coursebind.py verify
+python coursebind.py export student pdf
+```
+
+[選用欄位與 PDF、DOCX、EPUB 匯出 / Optional fields and reader exports](docs/Authoring.md)
 
 ## 看看生成結果 · Sample outputs
 

@@ -1,11 +1,11 @@
 """Local bilingual course drafts. Run python3 -B coursebind.py --help."""
 from pathlib import Path
-from tooling import publishing as pub
+from tooling import publishing as pub, extensions as ext
 import argparse, json, re, shutil, subprocess, sys, os, tempfile, zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.0.0'
+VERSION = '2.0.0'
 BUNDLE = ROOT / 'tooling' / 'runtime'
 PM = '00_Program_Management'
 MOD = '02_Training_Modules'
@@ -50,7 +50,8 @@ def baseline():
 def folder(m):
     return f"{MOD}/Stage_{m['stage']:02}_Training/{m['id']}"
 
-def validate(data):
+def validate(data, partial=False):
+    data=ext.normalize(data,sys.modules[__name__],partial)
     for k in ('name','goal','prefix'):
         require(isinstance(data.get(k),str) and data[k].strip(),f'缺少 {k}')
     prefix=data['prefix']
@@ -68,7 +69,8 @@ def validate(data):
         for k in ('title_zh','title_en'):
             require(m[k].strip() and not re.search(r'[|\r\n<>\[\]]',m[k]),f'{i} {k}')
         require(m['hours']==PENDING or type(m['hours']) in (int,float) and 0<m['hours']<float('inf'),i+' hours')
-        require(len(m['qa'])==5 and all(isinstance(pair,list) and len(pair)==2 and all(isinstance(s,str) and s.strip() for s in pair) for pair in m['qa']),i+' 題庫需五組問答')
+        require(all(isinstance(pair,list) and len(pair)==2 and all(isinstance(s,str) and s.strip() for s in pair) for pair in m['qa']),i+' 題庫格式錯誤')
+    return data
 
 def register_scope(path, label):
     require(path.is_file(),f'缺少 {path.name}')
@@ -94,6 +96,7 @@ def course_home(course, data, curriculum):
     mods=data['modules']
     n=len(mods)
     hours=curriculum['total_hours']
+    enabled_cap=ext.enabled(data,'capstone')
     cap=course/'04_Capstone_Projects'
     decks=[course/folder(m)/'Presentation.pptx' for m in mods]
     counts=[pptx(d) for d in decks if d.is_file()]
@@ -102,9 +105,10 @@ def course_home(course, data, curriculum):
                 DECKS=len(counts),SLIDES=quantity(sum(counts),'slide'),LABS=quantity(n,'lab'),
                 QUESTIONS=quantity(sum(len(m['qa']) for m in mods),'question'),KEYS=quantity(n,'key'),
                 RUBRICS=quantity(n,'rubric'),GATES=quantity(len(curriculum['stages']),'gate'),
-                PROJECTS=register_scope(cap/'Project_Catalog.md','project'),
-                DELIVERABLES=register_scope(cap/'Deliverable_Register.md','deliverable'))
+                PROJECTS=register_scope(cap/'Project_Catalog.md','project') if enabled_cap else '',
+                DELIVERABLES=register_scope(cap/'Deliverable_Register.md','deliverable') if enabled_cap else '')
     template=read(ROOT/'templates/Course.md')
+    template=ext.home(template,data)
     return re.sub(r'@([A-Z]+)@',lambda m:str(fields[m[1]]),template)
 
 def resource_section(text):
@@ -133,24 +137,25 @@ def document_title(path):
 
 
 def render(root,data,course):
-    validate(data)
+    data=validate(data)
     def write(name,value):
         put(root/name,value)
     mods=data['modules']
-    stages=sorted({m['stage'] for m in mods})
+    stages={s['id']:s for s in data['stages']}
     profile=default_profile('student')
     profile.update(title=data['name']+' · 學員草案 / Student draft',pages=[PM+'/Curriculum_Overview.md',PM+'/Training_Schedule.md','01_Admission_Assessment/Pre_Course_Requirements.md'],attachments=[],copy=[])
-    curriculum={'version':'draft','total_hours':PENDING,'stages':[dict(id=s,title_zh=f'階段 {s}',title_en=f'Stage {s}',hours=PENDING) for s in stages],
+    curriculum={'name':data['name'],'version':'draft','stages':data['stages'],'total_hours':data['total_hours'],
                 'modules':[{k:m[k] for k in ('id','stage','title_zh','title_en','hours','topics','practice','evidence')} for m in mods]}
-    for stage in curriculum['stages']:
-        hours=[m['hours'] for m in mods if m['stage']==stage['id']]
-        if PENDING not in hours:
-            stage['hours']=sum(hours)
-    if all(m['hours']!=PENDING for m in mods):
-        curriculum['total_hours']=sum(m['hours'] for m in mods)
+    for key in ('metadata','delivery_mode','features','locales','default_locale','profile'):
+        if key in data:
+            curriculum[key]=data[key]
+    for row, module in zip(curriculum['modules'],mods):
+        for key in ('delivery_mix','title'):
+            if key in module:
+                row[key]=module[key]
     write(PM+'/curriculum.json',curriculum)
     indexes={
-      RES+'/Instructor_Guide_Index.md':'模組 / Module|理論 / Theory|實驗 / Lab|現場 / Field|評量 / Assessment|合計 / Total',
+      RES+'/Instructor_Guide_Index.md':'模組 / Module|時數配置 / Delivery mix|合計 / Total',
       RES+'/Student_Handbook_Index.md':'ID|Course / 課程|時數 / Hours|手冊 / Handbook',
       RES+'/Presentation_Index.md':'模組 / Module|中文 / Chinese|英文 / English|時數 / Hours|頁數 / Slides|簡報 / Presentation',
       RES+'/Lab_Guide_Index.md':'模組 / Module|方式 / Mode|指南 / Guide',
@@ -159,37 +164,59 @@ def render(root,data,course):
       PM+'/Training_Schedule.md':'模組 / Module|Course / 課程|時數 / Hours'}
     tables={p:'# '+document_title(p)+'\n' for p in indexes}
     overview='# '+data['name']+'\n\n## 1. Program design / 課程設計\n'+data['goal']+'\n\n## 2. Delivery mix / 時數配置\n理論、實驗、現場、評量與總時數 / Theory, lab, field, assessment and total hours — '+PENDING+'\n\n## 3. Detailed curriculum / 詳細課綱\n'
-    for s in stages:
-        overview+=f'\n### Stage {s:02} — 階段 {s}\n\n階段檢核 / Gate — {PENDING}\n'
+    overview=overview.replace('理論、實驗、現場、評量與總時數 / Theory, lab, field, assessment and total hours — '+PENDING,
+        '總時數 / Total hours — '+str(data['total_hours'])+' '+data.get('delivery_mode','')+'\n\n'+
+        '\n'.join('- '+k+' — '+str(v) for k,v in data.get('metadata',{}).items()))
+    for s, stage in stages.items():
+        label=stage['title_zh']+' / '+stage['title_en']
+        overview+=f'\n### Stage {s:02} — {label} ({stage["hours"]})\n\n{ext.mix(stage)}\n\n階段檢核 / Gate — {PENDING}\n'
         write(f'{QA}/Stage_Gate_Checklists/Stage_{s:02}.md',f'# 第 {s:02} 階段檢核 / Stage {s:02} Gate\n\n{PENDING}。核對交付、補訓與複評紀錄。 / Check evidence and reassessment records.')
         for p,h in indexes.items():
-            tables[p]+=f'\n## 第 {s:02} 階段 / Stage {s:02}\n\n|{h}|\n|'+'---|'*(h.count('|')+1)+'\n'
+            tables[p]+=f'\n## Stage {s:02} · {label}\n\n|{h}|\n|'+'---|'*(h.count('|')+1)+'\n'
         for m in (x for x in mods if x['stage']==s):
             i=m['id']; d=folder(m); h=m['hours']
             name=m['title_zh']+' / '+m['title_en']
-            overview+=f"\n#### {i}｜{name} ({h})\n\n"+' · '.join(m['topics'])+'\n\n'+m['practice']+'\n\n'+m['evidence']+'\n\n'+PENDING+'\n'
-            for rel in MODULE_TEMPLATES:
+            activity=m['practice']+'\n\n'+m['evidence'] if ext.enabled(data,'lab') else m['selfcheck']
+            overview+=f"\n#### {i}｜{name} ({h})\n\n"+' · '.join(m['topics'])+'\n\n'+activity+'\n\n'+ext.mix(m)+'\n'
+            for role, rel in ext.ROLES.items():
+                if not ext.enabled(data,role):
+                    continue
                 t=ROOT/'templates/module'/rel
-                write(d+'/'+rel,read(t).format(**m,name=name,topic=' / '.join(m['topics'])))
-            write(d+'/lab/fixture.json',dict(mode='tabletop',synthetic=True,input=m['exercise']))
-            profile['pages'] += [d+'/'+x+'.md' for x in ('Module_Specification','Student_Handbook','Lab_Guide','lab/worksheet')]+[f'{QA}/Question_Bank/{i}.md']
-            profile['attachments'].append(d+'/lab/fixture.json')
+                text=read(t).format(**m,name=name,topic=' / '.join(m['topics']))
+                text=ext.adjust(text,role,data,m)
+                write(d+'/'+rel,ext.document(course,m,rel,text))
+                if role in ('handbook','lab','worksheet','specification'):
+                    profile['pages'].append(d+'/'+rel)
+            if ext.enabled(data,'lab'):
+                profile['copy'].append(d+'/lab/fixture.json')
+                write(d+'/lab/fixture.json',dict(mode='tabletop',synthetic=True,input=m['exercise']))
+            if m['qa']:
+                profile['pages'].append(f'{QA}/Question_Bank/{i}.md')
             for n,sub in enumerate(('Question_Bank','Answer_Keys')):
-                write(f'{QA}/{sub}/{i}.md',f'# {i} · {name} · {sub}\n\n'+PENDING+'\n'+''.join(f'\n## {i}-Q{j:02} — {kind}\n\n{pair[n]}\n' for j,(kind,pair) in enumerate(zip(KINDS,m['qa']),1)))
-            write(f'{KIT}/Module_Rubrics/{i}.md',f"# {i} · Rubric / 評鑑提案\n\n{m['evidence']}\n\n{m['expected']}\n\n缺證據時請補交再複評。 / Resubmit incomplete evidence for review.\n\n{PENDING}")
+                if m['qa']:
+                    write(f'{QA}/{sub}/{i}.md',f'# {i} · {name} · {sub}\n\n'+PENDING+'\n'+''.join(f'\n## {i}-Q{j:02} — {kind}\n\n{pair[n]}\n' for j,(kind,pair) in enumerate(zip(m['kinds'],m['qa']),1)))
+            if ext.enabled(data,'lab'):
+                write(f'{KIT}/Module_Rubrics/{i}.md',f"# {i} · Rubric / 評鑑提案\n\n{m['evidence']}\n\n{m['expected']}\n\n缺證據時請補交再複評。 / Resubmit incomplete evidence for review.\n\n{PENDING}")
             b='../'+d
-            rows=[f'[{i}]({b}/Instructor_Guide.md)|'+(PENDING+'|')*4+str(h),f'{i}|{name}|{h}|[閱讀 / Read]({b}/Student_Handbook.md)',
+            rows=[f'[{i}]({b}/Instructor_Guide.md)|'+ext.mix(m)+'|'+str(h),f'{i}|{name}|{h}|[閱讀 / Read]({b}/Student_Handbook.md)',
                 f"{i}|{m['title_zh']}|{m['title_en']}|{h}|待製作 / Not built|[大綱 / Outline]({b}/Presentation_Outline.md)",
                 f'{i}|桌面推演 / Tabletop|[指南 / Guide]({b}/Lab_Guide.md)',f'{i}|[題目 / Questions](Question_Bank/{i}.md)|[答案 / Key](Answer_Keys/{i}.md)',f'{i}|[評分規準 / Rubric](Module_Rubrics/{i}.md)',f'{i}|{name}|{h}']
             for p,row in zip(indexes,rows):
                 tables[p]+='|'+row+'|\n'
-    for p,content in tables.items():
-        write(p,content)
+    for flag,(p,content) in zip(('instructor_guide','handbook','slides','lab','quiz','lab','schedule'),tables.items()):
+        if ext.enabled(data,flag):
+            write(p,content)
     for j,title in enumerate(['Capstone / 專題','Technology / 技術','Schedule / 排程','Assessment / 評量','CL / 能力等級','Multi-site / 多據點','Materials / 教材','KPI / 績效指標'],4):
+        if j==4 and not ext.enabled(data,'capstone'):
+            continue
         overview+=f'\n## {j}. {title}\n\n{PENDING}\n'
     write(PM+'/Curriculum_Overview.md',overview)
-    write('site_builder/profiles/student.json',profile)
-    write('site_builder/profiles/instructor.json',dict(default_profile('instructor'),pages=['README.md']+[f'{n:02}_*/**/*.md' for n in range(9)],title=data['name']+' · 講師草案 / Instructor draft'))
+    instructor=dict(default_profile('instructor'),copy=[],pages=['README.md']+[f'{n:02}_*/**/*.md' for n in range(9)],title=data['name']+' · 講師草案 / Instructor draft')
+    instructor['attachments']=['02_Training_Modules/**/*.pptx','02_Training_Modules/**/fixture.json']
+    profiles={'student':profile,'instructor':instructor}
+    ext.resources(root,course,data,profiles)
+    for edition,config in profiles.items():
+        write('site_builder/profiles/'+edition+'.json',config)
     write('README.md',course_home(course,data,curriculum))
 
 def sync(root,data):
@@ -203,13 +230,14 @@ def sync(root,data):
         stage=Path(tmp)
         render(stage,data,root)
         index=stage/pub.INDEX
-        lines=read(index)
+        lines=read(index) if ext.enabled(data,'slides') else ''
         for m in data['modules']:
             deck=root/folder(m)/'Presentation.pptx'
-            if deck.exists():
+            if deck.exists() and lines:
                 row=next(l for l in lines.splitlines() if l.startswith('|'+m['id']+'|'))
                 lines=lines.replace(row,row.replace('|待製作 / Not built|',f'|{pptx(deck)}|')[:-1]+f' [PPTX](../{folder(m)}/Presentation.pptx)|')
-        index.write_text(lines,encoding='utf-8')
+        if lines:
+            index.write_text(lines,encoding='utf-8')
         files={p.relative_to(stage).as_posix():digest(p) for p in stage.rglob('*') if p.is_file()}
         require(not old.keys()-files.keys(),'不自動移除或更名既有教材')
         changed=[]
@@ -228,8 +256,8 @@ def sync(root,data):
         record.write_text(json.dumps(files,indent=2),encoding='utf-8')
         print('已更新',len(changed),'個檔案')
 
-def create(dest,data):
-    validate(data)
+def create(dest,data,base=None):
+    prepared=validate(data)
     require(not dest.exists(),'目標已存在，請換名稱或使用 sync')
     require(not dest.is_symlink(),'拒絕符號連結')
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -262,11 +290,12 @@ def create(dest,data):
         ):
             for name in names:
                 put(r/directory/name, read(ROOT/directory/name))
-        for filename in ('tooling/publishing.py','tooling/authoring_tools.py','tooling/schemas/course_request.schema.json','NOTICE.md','LICENSE'):
+        for filename in ('tooling/extensions.py','tooling/publishing.py','tooling/authoring_tools.py','tooling/schemas/course_request.schema.json','NOTICE.md','LICENSE'):
             put(r/filename,read(ROOT/filename))
         put(r/'Start_Here.html',read(ROOT/'docs/Start_Here.html'))
         put(r/'training.py',read(ROOT/'templates/training.py'))
-        put(r/pub.POLICY,pub.proposal(data))
+        ext.package(data,base or ROOT,r)
+        put(r/pub.POLICY,pub.proposal(prepared))
         put(r/'course.json',data)
         put(r/'TOOLING.md',read(ROOT/'tooling/README.md'))
         put(r/'tooling/schemas/course.schema.json',read(ROOT/'tooling/schemas/course.schema.json'))
@@ -274,6 +303,8 @@ def create(dest,data):
         put(r/'RELEASE_NOTES.md','# Draft / 初稿\n\n'+'由 CourseBind 產生 / Generated by CourseBind '+VERSION)
         put(r/'VALIDATION.md','# Validation / 驗證\n\n待記錄日期、指令、結果、例外及審查人。 / Record the date, commands, results, exceptions and reviewer.')
         for group,names in [(PM,'Program_Charter Training_RACI Multi_Site_Operating_Model KPI'),('01_Admission_Assessment','Pre_Course_Requirements Candidate_Assessment Individual_Development_Plan'),(RES,'Material_Standard Module_Development_Template'),('04_Capstone_Projects','Project_Catalog Deliverable_Register Project_Templates'),('03_Standard_Lab_Environment','README'),('07_Reusable_Components','README'),('08_Graduate_Development','README')]:
+            if group.startswith('04_') and not ext.enabled(data,'capstone'):
+                continue
             for name in names.split():
                 put(r/group/(name+'.md'),'# '+document_title(Path(group)/(name+'.md'))+'\n\n'+PENDING+'\n\n負責人、來源、適用範圍與審查日期待填。 / Specify owner, source, scope and review date.')
         put(r/'.vscode/tasks.json',tasks(True))
@@ -308,32 +339,38 @@ def pptx(path):
 
 def check(r,site=False):
     data=load(r/'course.json')
-    validate(data)
+    data=validate(data)
     pub.quality(data)
     pub.bank_action(r,data,KINDS,'optional')
     with tempfile.TemporaryDirectory() as tmp:
         ref=Path(tmp)
         render(ref,data,r)
+        import hashlib
+        recorded=load(r/'.generated.json')
         for p in ref.rglob('*'):
             if not p.is_file():
                 continue
             rel=p.relative_to(ref)
             actual=r/rel
             require(actual.is_file(),f'缺少 {rel}')
-            if rel.parts[0]==MOD and p.suffix=='.md':
+            if rel.parts[0]=='resources':
+                require(p.read_bytes()==actual.read_bytes(), 'Asset drift '+str(rel))
+            elif rel.parts[0]==MOD and p.suffix=='.md':
+                require(recorded.get(rel.as_posix())==hashlib.sha256(p.read_bytes()).hexdigest(),
+                        f'教材來源已變更 / Run sync: {rel}')
                 headings=lambda x: re.findall(r'^#{1,2} .+',read(x),re.M)
                 require(headings(p)==headings(actual),f'章節不一致 {rel}')
                 for body in re.split(r'^## .+\n',read(actual),flags=re.M)[1:]:
                     require(body.strip(),f'空章節 {rel}')
                     plain=re.sub(r'\]\([^)]+\)',']',body)
-                    require(pub.bilingual(plain),f'章節缺少雙語 {rel}')
+                    require(not ext.bilingual(data) or pub.bilingual(plain),f'章節缺少雙語 {rel}')
             elif rel==Path('README.md'):
                 require(resource_section(read(p))==resource_section(read(actual)),'README 教材索引不一致，請執行 sync')
             elif rel.name!='Presentation_Index.md':
                 require(read(p)==read(actual),f'與 course.json 不符 {rel}')
         student=load(ref/'site_builder/profiles/student.json')
-        lines=read(r/RES/'Presentation_Index.md').splitlines()
-        for m in data['modules']:
+        lines=read(r/RES/'Presentation_Index.md').splitlines() if ext.enabled(data,'slides') else []
+        for m in data['modules'] if lines else []:
             i=m['id']; d=folder(m)
             deck=r/d/'Presentation.pptx'
             row=[l for l in lines if l.startswith('|'+i+'|')]
@@ -343,9 +380,12 @@ def check(r,site=False):
                 expected=expected.replace('待製作 / Not built',str(count))[:-1]+f' [PPTX](../{d}/Presentation.pptx)|'
                 print(i,count,'slides')
             require(row==[expected],f'簡報索引錯誤，應為 {expected}')
-        for path in student['pages']:
+        for path in student['pages'] + [p for p in student['copy'] if Path(p).suffix.lower() in ('.txt','.csv','.json')]:
+
             body=read(r/path)
             for mod in data['modules']:
+                if ext.enabled(data,'lab'):
+                    require(len(mod['expected'])<16 or mod['expected'] not in body,'疑似實作解答外洩 '+path)
                 for _,answer in mod['qa']:
                     require(len(answer)<16 or answer not in body,'疑似答案外洩 '+path)
         if site:
@@ -354,7 +394,12 @@ def check(r,site=False):
                 pub.links(r/'site'/edition)
             out=r/'site/student'
             allowed={p[:-3]+'.html' for p in student['pages']}|{'index.html','build_manifest.json'}
-            allowed.update(student['attachments'])
+            allowed.update(student['copy'])
+            for edition in ('student','instructor'):
+                expected_assets=set(load(ref/f'site_builder/profiles/{edition}.json')['copy'])
+                target=r/'site'/edition
+                actual_assets={p.relative_to(target).as_posix() for p in (target/'resources').rglob('*') if p.is_file()}
+                require(actual_assets=={p for p in expected_assets if p.startswith('resources/')}, 'Resource edition mismatch')
             actual={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
             require(actual==allowed,'學員版檔案差異 '+str(actual^allowed))
             home=read(out/'index.html')
@@ -362,7 +407,7 @@ def check(r,site=False):
             text=html.unescape(' '.join(re.sub('<[^>]+>','',read(p)) for p in out.rglob('*.html')))
             for m in data['modules']:
                 d=folder(m)
-                require(f'href="{d}/Student_Handbook.html"' in home,'首頁漏發 '+d)
+                require(not ext.enabled(data,'handbook') or f'href="{d}/Student_Handbook.html"' in home,'首頁漏發 '+d)
                 for _,answer in m['qa']:
                     require(len(answer)<16 or answer not in text,'疑似答案外洩 '+d)
     print('草案檢查通過。未授權發行或評分。 / Draft checks passed. Publication and grading are not authorized.')
@@ -403,9 +448,13 @@ def default_profile(name):
 
 def tasks(course=False):
     entries=[('同步草案 / Sync',['sync']),('檢查草案 / Check',['check']),('建置兩版 / Build',['build']),('驗證兩版 / Verify',['verify']),('預覽目前講義 / Preview',['preview','${file}'])] if course else [('核對內附檔案 / Baseline',['baseline']),('建立課程 / Create',['create','examples/starter/course.json','courses/${input:folder}']),('建立示範 / Demo',['create','examples/OPS.json','courses/OPS']),('驗證工具 / Tests',['test'])]
+    if not course:
+        entries.append(('多語範例 / Multilingual demo',['create','examples/reading/course.json','courses/WX']))
     if course:
+        entries.extend((f'匯出 / Export {edition} {fmt.upper()}', ['export',edition,fmt])
+                       for edition in ('student','instructor') for fmt in ('pdf','docx','epub'))
         entries.extend([('建立缺少的簡報 / Slides',['slides']),('產生待審政策 / Policy',['policy']),('匯出雙版題庫 / Banks',['banks']),('發布前檢查 / Preflight',['preflight'])])
-    return dict(version='2.0.0',tasks=[dict(label=label,type='process',command='${command:python.interpreterPath}',args=['-B','coursebind.py',*args],options=dict(cwd='${workspaceFolder}'),problemMatcher=[]) for label,args in entries],inputs=[] if course else [dict(id='folder',type='promptString',description='新課程資料夾名稱',default='NEW')])
+    return dict(version='2.0.0',tasks=[dict(label=label,type='process',command='${command:python.interpreterPath}',args=['-B','coursebind.py',*args],options=dict(cwd='${workspaceFolder}'),problemMatcher=[]) for label,args in entries],inputs=[] if course else [dict(id='folder',type='promptString',description='新課程資料夾名稱 / New course folder',default='NEW')])
 
 def launch():
     return {'version':'0.2.0','configurations':[dict(name=n,type='debugpy',request='launch',program='${workspaceFolder}/coursebind.py',cwd='${workspaceFolder}',args=a) for n,a in [('Convert current Markdown to HTML',['preview','${file}']),('Build HTML site',['build']),('Check HTML site is current',['verify'])]]}
@@ -425,16 +474,19 @@ def main():
         a.add_argument('draft',type=Path)
         if name=='assemble':
             a.add_argument('--output',type=Path)
+    export=sub.add_parser('export')
+    export.add_argument('edition',choices=['student','instructor'])
+    export.add_argument('format',choices=['pdf','docx','epub'])
     a=ap.parse_args()
     if a.cmd in ('progress','assemble'):
         from tooling import authoring_tools
         return authoring_tools.run(a,sys.modules[__name__])
-    if a.cmd in ('sync','check','build','verify','policy','banks','preflight','slides'):
+    if a.cmd in ('sync','check','build','verify','policy','banks','preflight','slides','export'):
         require(all(not p.is_symlink() for p in ROOT.rglob('*') if not {'.git','.venv','node_modules'}.intersection(p.parts)),'請先移除課程內的符號連結或改用一般檔案')
     if a.cmd in ('create','baseline'):
         baseline()
         if a.cmd=='create':
-            create(a.dest.absolute(),load(a.spec))
+            create(a.dest.absolute(),load(a.spec),a.spec.resolve().parent)
     elif a.cmd=='test':
         require(BUNDLE.exists(),'請在規範包執行')
         run(ROOT,'unittest','discover','-s','tests','-v')
@@ -447,7 +499,7 @@ def main():
     else:
         require((ROOT/'defaults').is_dir(),'請在已建立的課程資料夾執行')
         data=load(ROOT/'course.json')
-        validate(data)
+        data=validate(data)
         if a.cmd=='policy':
             dest=ROOT/'assessment_policy.proposed.json'
             put(dest,pub.proposal(data))
@@ -456,6 +508,8 @@ def main():
             check(ROOT)
             pub.bank_action(ROOT,data,KINDS,'write')
         elif a.cmd=='slides':
+            if not ext.enabled(data,'slides'):
+                return
             check(ROOT)
             pub.slides(ROOT,data,folder,pptx)
             sync(ROOT,data)
@@ -465,6 +519,9 @@ def main():
             pub.preflight(ROOT,data,folder,KINDS)
         elif a.cmd=='sync':
             sync(ROOT,load(ROOT/'course.json'))
+        elif a.cmd=='export':
+            check(ROOT,True)
+            ext.export(ROOT,a.edition,a.format)
         elif a.cmd=='build':
             build(ROOT)
         else:
@@ -473,7 +530,7 @@ def main():
 def cli():
     try:
         main()
-    except (ValueError,OSError,KeyError,TypeError,subprocess.CalledProcessError,zipfile.BadZipFile,ET.ParseError) as e:
+    except (ImportError,ValueError,OSError,KeyError,TypeError,subprocess.CalledProcessError,zipfile.BadZipFile,ET.ParseError) as e:
         sys.exit(f'停止 / STOP — {e}')
 
 

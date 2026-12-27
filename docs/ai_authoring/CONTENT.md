@@ -8,7 +8,7 @@
   Use objective for conditions, tasks and acceptance criteria. List key concepts in topics. Explain principles, limits and common errors in knowledge. In case, work from concrete inputs to a decision and justify each step.
 - exercise 另外設計一組可解的合成資料。practice 給操作步驟與停止條件。selfcheck 提供自查問題。evidence 指定可驗收的檔案或紀錄及欄位。expected 提供講師可複算的結果及理由。exception 說明異常訊號、暫停和恢復方式。預設為桌上推演，未執行的實驗不可聲稱已實測。<br>
   Give exercise a separate solvable synthetic dataset. Put steps and stop conditions in practice, self-check questions in selfcheck, and required files and fields in evidence. In expected, show a reproducible result with reasoning for instructors. Use exception for warning signs, pauses and recovery. Default to tabletop work and never claim an untested exercise ran successfully.
-- qa 固定五組 [問題,答案]，依知識、情境、判斷、實作、異常排列。每題對應學習目標，答案須可判定，避免逐字抄寫例題。<br>
-  Provide exactly five [question, answer] pairs in qa, covering knowledge, scenario, judgment, practice and exceptions in that order. Align each with an outcome and a verifiable answer. Avoid copying worked examples verbatim.
+- 啟用測驗時至少一題，傳統 qa 可用五組 [問題,答案]，依知識、情境、判斷、實作、異常排列。每題對應學習目標，答案須可判定，避免逐字抄寫例題。<br>
+  When quizzes are enabled, supply at least one question. Legacy courses can use five [question, answer] pairs in qa, covering knowledge, scenario, judgment, practice and exceptions in that order. Align each with an outcome and a verifiable answer. Avoid copying worked examples verbatim.
 - source 為學員可見資訊。列出實際參考的公開資料、版本與狀態。自編案例註明合成及待審查。未取得資料時標示待查證，勿捏造來源、現場績效或核准紀錄。<br>
   Students can see source. Cite the public materials actually consulted, their versions and review status. Mark original examples as synthetic and pending review. Identify unverified claims. Never invent references, field performance or approvals.

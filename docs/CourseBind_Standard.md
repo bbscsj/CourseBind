@@ -12,10 +12,10 @@ Record the audience, goals, prerequisites, stages and modules. Distinguish plann
   Use course.json as the shared source and tooling/schemas/course.schema.json for field definitions. A prefix starts with an uppercase letter and contains 2–12 uppercase letters or digits. Each unique ID combines the prefix, a hyphen, stage 1–9 and sequence 01–99.
 - 時數填正數或「待核准 / Pending」。核心知識、示例、練習使用不同情境，解答須能從題目推導。提供繁體中文及英文，核對單位和條件。<br>
   Use a positive number of hours or the exact string `待核准 / Pending`. Give distinct explanations, examples and exercises. Make answers derivable from the task. Check units and conditions in Traditional Chinese and English.
-- 每模組五組問答，依序檢查知識、情境、判斷、實作及例外處理。學員可見的案例可附解法，獨立練習的預期結果及題庫解答只放講師版。<br>
-  Include five question–answer pairs per module in order of knowledge, scenario, judgment, practice and exceptions. Worked examples may include solutions. Reserve independent exercise results and quiz keys for instructors.
-- 生成資料包含講師指南、學員手冊、實驗指引、學習單、簡報大綱及評量索引。簡報由 slides 命令補齊。課綱與網站版本的索引由程式同步。<br>
-  Generate instructor guides, student handbooks, lab guides, worksheets, presentation outlines and assessment links. Use slides to add missing decks. The generator synchronizes curriculum and website indexes.
+- 啟用測驗時至少一題。傳統格式建議五組問答，依序檢查知識、情境、判斷、實作及例外處理。學員可見的案例可附解法，獨立練習的預期結果及題庫解答只放講師版。<br>
+  Enabled quizzes require one or more questions. For legacy courses, use five question–answer pairs per module in order of knowledge, scenario, judgment, practice and exceptions. Worked examples may include solutions. Reserve independent exercise results and quiz keys for instructors.
+- 依 features 決定輸出，預設包含講師指南、學員手冊、實驗指引、學習單、簡報大綱及評量索引。簡報由 slides 命令補齊。課綱與網站版本的索引由程式同步。<br>
+  Use features to select materials. By default, generate instructor guides, student handbooks, lab guides, worksheets, presentation outlines and assessment links. Use slides to add missing decks. The generator synchronizes curriculum and website indexes.
 
 ## 編寫與交接 · Authoring and handoff
 
