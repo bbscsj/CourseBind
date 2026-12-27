@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +38,13 @@ class ExtensionTests(unittest.TestCase):
 
     def test_editions(self):
         cb.create(self.root,self.raw,self.base)
+        command = [sys.executable, '-B', 'coursebind.py', 'export', 'pptx']
+        subprocess.run(command, cwd=self.root, check=True)
+        deck = self.root/cb.folder(self.module)/'Presentation.pptx'
+        self.assertEqual(cb.pptx(deck), 8)
+        modified = deck.stat().st_mtime_ns
+        subprocess.run(command, cwd=self.root, check=True)
+        self.assertEqual(deck.stat().st_mtime_ns, modified)
         cb.build(self.root)
         for edition in ['student','instructor']:
             out = self.root/'site'/edition

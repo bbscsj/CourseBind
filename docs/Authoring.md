@@ -124,20 +124,8 @@ Use the document roles above or their template filenames. Generated uses the tem
 
 Source paths are relative to the specification. Maintain copies under inputs/ in the generated course. Shared and module resources use resources/shared/ and resources/MODULE_ID/ respectively. List each edition explicitly. Solutions are instructor-only. Set copy to false to omit the file. Use relative paths without spaces or symlinks. Review rights and binary content manually before sharing.
 
-### 閱讀版匯出 · Reader exports
+### 匯出簡報 · Export PowerPoint slides
 
-先建置並驗證網站，再於獨立課程內執行下列指令。可將 student 改為 instructor。安裝 export 選項可使用 DOCX、EPUB。所有格式都使用本機 Chromium。
+在獨立課程目錄執行 `python coursebind.py export pptx`，或在 VS Code 選擇「匯出簡報 / Export PPTX」。原有的 `python coursebind.py slides` 指令仍可使用。兩者都只補建各模組缺少的 `Presentation.pptx`，保留人工修改。簡報備註可能含解答，分享前請先檢查。需要其他格式時，請自行使用外部工具轉換。
 
-Build and verify the site first. Run these commands in the standalone course, replacing student with instructor for the instructor edition. Install the export extra for DOCX and EPUB. All formats use local Chromium.
-
-```sh
-python -m pip install ".[export]"
-python -m playwright install chromium
-python coursebind.py export student pdf
-python coursebind.py export student docx
-python coursebind.py export student epub
-```
-
-閱讀版合併該版網站內文，保存在 dist/，不覆寫現有檔案。連結轉文字，未嵌入的圖片以替代文字呈現。附件、影片及簡報請使用網站版本。
-
-Reader editions combine verified page content in dist/ without overwriting existing files. Links become text and non-embedded images use alt text. Use the website for attachments, media and slides.
+Run `python coursebind.py export pptx` in the standalone course or select **Export PPTX** in VS Code. The existing `python coursebind.py slides` command also works. Both generate missing module files named `Presentation.pptx` and preserve existing edits. Review speaker notes for answers before sharing. Use external tools for other formats.

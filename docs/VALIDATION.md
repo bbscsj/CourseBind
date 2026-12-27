@@ -37,9 +37,9 @@ None of the 127 HTML pages overflowed horizontally at 390 or 1280 pixels. Checke
 
 ## 2.0 閱讀課程 · Reading course
 
-以天氣紀錄範例建立獨立課程，驗證兩版網站、PDF、DOCX 和 EPUB。抽查兩版標題與講師解答分離。未測試所有閱讀器或每頁版面。
+以天氣紀錄範例驗證雙版網站及 PPTX 匯出。
 
-Built the weather course and verified both websites. Checked titles and answer separation in PDF, DOCX and EPUB for both editions. Reader compatibility and page layout were not exhaustively tested.
+Verified both sites and PPTX export with the weather course.
 
 WX-101 共 8 頁，最後兩頁的解答放在講師備註。因本機 LibreOffice 缺少中文字型，另用其他渲染器檢視版面。尚未在 PowerPoint 中測試。
 

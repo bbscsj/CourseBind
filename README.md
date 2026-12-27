@@ -21,13 +21,12 @@ The [weather example](examples/reading/course.json) uses titles in three languag
 ```sh
 python coursebind.py create examples/reading/course.json courses/WX
 cd courses/WX
-python coursebind.py slides
+python coursebind.py export pptx
 python coursebind.py build
 python coursebind.py verify
-python coursebind.py export student pdf
 ```
 
-[選用欄位與 PDF、DOCX、EPUB 匯出 / Optional fields and reader exports](docs/Authoring.md)
+[選用欄位與簡報匯出 / Optional fields and PPTX export](docs/Authoring.md)
 
 ## 看看生成結果 · Sample outputs
 

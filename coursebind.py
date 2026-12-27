@@ -455,9 +455,7 @@ def tasks(course=False):
     if not course:
         entries.append(('多語範例 / Multilingual demo',['create','examples/reading/course.json','courses/WX']))
     if course:
-        entries.extend((f'匯出 / Export {edition} {fmt.upper()}', ['export',edition,fmt])
-                       for edition in ('student','instructor') for fmt in ('pdf','docx','epub'))
-        entries.extend([('建立缺少的簡報 / Slides',['slides']),('產生待審政策 / Policy',['policy']),('匯出雙版題庫 / Banks',['banks']),('發布前檢查 / Preflight',['preflight'])])
+        entries.extend([('匯出簡報 / Export PPTX',['export','pptx']),('產生待審政策 / Policy',['policy']),('匯出雙版題庫 / Banks',['banks']),('發布前檢查 / Preflight',['preflight'])])
     return dict(version='2.0.0',tasks=[dict(label=label,type='process',command='${command:python.interpreterPath}',args=['-B','coursebind.py',*args],options=dict(cwd='${workspaceFolder}'),problemMatcher=[]) for label,args in entries],inputs=[] if course else [dict(id='folder',type='promptString',description='新課程資料夾名稱 / New course folder',default='NEW')])
 
 def launch():
@@ -478,9 +476,8 @@ def main():
         a.add_argument('draft',type=Path)
         if name=='assemble':
             a.add_argument('--output',type=Path)
-    export=sub.add_parser('export')
-    export.add_argument('edition',choices=['student','instructor'])
-    export.add_argument('format',choices=['pdf','docx','epub'])
+    export=sub.add_parser('export',help='匯出缺少的簡報 / Generate missing PowerPoint decks')
+    export.add_argument('format',choices=['pptx'])
     a=ap.parse_args()
     if a.cmd in ('progress','assemble'):
         from tooling import authoring_tools
@@ -511,7 +508,7 @@ def main():
         elif a.cmd=='banks':
             check(ROOT)
             pub.bank_action(ROOT,data,KINDS,'write')
-        elif a.cmd=='slides':
+        elif a.cmd in ('slides','export'):
             if not ext.enabled(data,'slides'):
                 return
             check(ROOT)
@@ -523,9 +520,6 @@ def main():
             pub.preflight(ROOT,data,folder,KINDS)
         elif a.cmd=='sync':
             sync(ROOT,load(ROOT/'course.json'))
-        elif a.cmd=='export':
-            check(ROOT,True)
-            ext.export(ROOT,a.edition,a.format)
         elif a.cmd=='build':
             build(ROOT)
         else:
