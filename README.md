@@ -1,6 +1,6 @@
 # CourseBind
 
-[![CI](https://github.com/bbscsj/CourseBind/actions/workflows/demo.yml/badge.svg)](https://github.com/bbscsj/CourseBind/actions/workflows/demo.yml) [![Release](https://img.shields.io/github/v/release/bbscsj/CourseBind)](https://github.com/bbscsj/CourseBind/releases) [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/bbscsj/CourseBind/actions/workflows/ci.yml/badge.svg)](https://github.com/bbscsj/CourseBind/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/bbscsj/CourseBind)](https://github.com/bbscsj/CourseBind/releases) [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v2.0.0 · [MIT](LICENSE)
 

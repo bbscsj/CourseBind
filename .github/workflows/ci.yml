@@ -1,4 +1,4 @@
-name: CourseBind demo
+name: CourseBind CI
 on:
   push:
     branches: [main]
