@@ -1,0 +1,23 @@
+{
+  "files.encoding": "utf8",
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestEnabled": false,
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "/course.json",
+        "/examples/*.json",
+        "/examples/*/course.json"
+      ],
+      "url": "./tooling/schemas/course.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/course_request.json",
+        "/authoring/*/course_request.json",
+        "/examples/*/course_request.json"
+      ],
+      "url": "./tooling/schemas/course_request.schema.json"
+    }
+  ]
+}

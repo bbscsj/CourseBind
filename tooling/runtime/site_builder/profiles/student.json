@@ -1,0 +1,20 @@
+{
+  "name": "student",
+  "title": "學員版 / Student Edition",
+  "home": null,
+  "pages": [
+    "00_Program_Management/Curriculum_Overview.md",
+    "00_Program_Management/Training_Schedule.md",
+    "01_Admission_Assessment/Pre_Course_Requirements.md",
+    "02_Training_Modules/*/*/Module_Specification.md",
+    "02_Training_Modules/*/*/Student_Handbook.md",
+    "02_Training_Modules/*/*/Lab_Guide.md",
+    "02_Training_Modules/*/*/lab/worksheet.md",
+    "05_Assessment_and_Certification/Question_Bank/*.md"
+  ],
+  "attachments": [
+    "02_Training_Modules/*/*/lab/fixture.json"
+  ],
+  "copy": [],
+  "exclude": []
+}

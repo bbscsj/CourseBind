@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CourseBind · 生成式 AI 基礎 / Generative AI Fundamentals</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#142f38;font:16px/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main,header{width:min(1120px,92%);margin:auto}header,.brand,nav,.links,.stats,.row,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;padding:22px 0}.brand{font-size:23px;font-weight:780;letter-spacing:-1px;gap:9px}
+nav{font-size:14px;gap:22px}a{color:inherit;text-underline-offset:4px}nav a,.links a,.actions a{text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #f38e55;outline-offset:3px}
+.hero{position:relative;overflow:hidden;background:#103945;color:#fff;border-radius:22px;padding:42px 5%}.copy{position:relative;z-index:1;width:62%}
+small,.num{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:1.6px}.hero small{color:#99e4cb}h1{margin:12px 0 0;font-size:clamp(34px,5vw,60px);line-height:1.18;letter-spacing:-.04em}
+.en{font-size:21px;color:#bfdbde}.hero p{max-width:510px;margin:20px 0 24px}.stats{margin:0 0 20px;font-size:14px;color:#c6e5e3;gap:20px}
+.actions a{padding:11px 20px;border-radius:8px;font-weight:650;background:#a5f0d2;color:#103945}.actions a+a{background:transparent;color:white;border:1px solid #9bbec1}
+.art{position:absolute;right:2%;top:8%;height:84%;width:38%}.intro{margin:36px 0 20px}h2{font-size:26px;letter-spacing:-.6px;margin:0}h2 span,.row span,footer{font-size:14px;font-weight:400;color:#49646a}
+h3{font-size:15px;margin:26px 0 8px;color:#146958}.num{color:#146958;letter-spacing:1px}.row{padding:17px 8px;border-top:1px solid #ccd6d2;gap:22px}.row b{display:block;font-size:18px}
+.links{margin-left:auto;gap:10px;font-size:14px}.links a{border:1px solid #c5d2ce;background:white;padding:6px 12px;border-radius:6px}.links a:hover{background:#dcf5ec}
+aside{margin:36px 0 12px;background:#e1eee9;padding:24px;border-radius:14px}aside a{font-weight:650}footer{padding:12px 0 36px}p{margin:8px 0}
+@media(max-width:880px){.row{gap:10px}.links{width:100%;margin:4px 0}.copy{width:72%}.art{width:29%}.actions a{padding:9px 12px}}
+@media(max-width:640px){.art{display:none}.copy{width:100%}.hero{padding:26px 20px}.en{font-size:17px}.links{gap:6px}.links a{padding:6px 9px}.stats{gap:11px}.row{display:block}.row b{font-size:17px}nav{gap:15px}.actions{gap:9px;font-size:14px}header{padding:16px 0}.num{display:block}.links{margin-top:12px}}
+ .translation{display:block;font-size:15px;line-height:1.5;color:#49646a;margin-top:4px}
+.hero .translation{color:#c6e5e3}.stats{gap:8px 20px}.links a{text-align:center;line-height:1.4}.links a span{display:block;font-size:12px;color:#49646a}
+aside p{margin:16px 0}.row>div:nth-child(2){max-width:340px}
+@media(max-width:1020px){.links{width:100%;margin:6px 0}.row>div:nth-child(2){max-width:100%}}
+@media(max-width:640px){.stats{display:grid;grid-template-columns:1fr 1fr;font-size:12px}.links{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.links a{padding:7px 1px;font-size:13px}.links a span{font-size:11px}.actions{flex-wrap:wrap}.actions a{padding:8px;font-size:13px}}
+@media(max-width:365px){.links{grid-template-columns:repeat(3,1fr)}}
+</style>
+<header><div class="brand"><svg width="33" height="32" viewBox="0 0 36 32" aria-hidden="true"><path fill="#0f7667" d="M1 3Q11 2 17 8V31Q11 26 1 26ZM35 3Q25 2 19 8V31Q25 26 35 26Z"/><path fill="#ef8849" d="M7 0L17 5V12L7 7Z"/></svg>CourseBind</div><nav><a href="#modules">課程目錄 Modules</a><a href="#downloads">離線下載 Downloads ↓</a></nav></header>
+<main>
+<section class="hero">
+<svg class="art" viewBox="0 0 400 360" aria-hidden="true">
+<circle cx="200" cy="180" r="158" fill="#194b56"/><circle cx="200" cy="180" r="175" fill="none" stroke="#66aeaa" stroke-dasharray="2 8"/>
+<g transform="rotate(10 210 180)"><rect x="122" y="59" width="218" height="260" rx="15" fill="#ef9163"/><rect x="105" y="48" width="218" height="259" rx="15" fill="#93e1c2"/></g>
+<g transform="rotate(-9 175 173)"><rect x="62" y="46" width="218" height="260" rx="14" fill="#fef8e9"/><path d="M92 46V306" stroke="#e0d7c2" stroke-width="2"/>
+<path d="M118 88H217M118 105H186" stroke="#17515a" stroke-width="9" stroke-linecap="round"/>
+<path d="M119 147H231M119 166H217M119 185H225" stroke="#b1c7bf" stroke-width="6" stroke-linecap="round"/>
+<path d="M131 268V243M163 268V216M195 268V230M227 268V204" stroke="#198273" stroke-width="18"/></g>
+<circle cx="297" cy="113" r="54" fill="#f6ac78"/><path d="M270 113L288 130L323 94" stroke="#123d47" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="copy"><small>COURSEBIND　/　SAMPLE COURSE</small>
+<h1>生成式 AI 基礎</h1><div class="en" lang="en">Generative AI Fundamentals</div>
+<p>從一張圖書館活動卡出發，練習寫提示詞、找出 AI 補寫的資訊，完成一則經得起核對的雙語公告。<span class="translation" lang="en">Start with a library event card. Write prompts, spot unsupported AI claims and draft a bilingual notice that readers can verify.</span></p>
+<div class="stats"><span>12 小時 / Hours</span><span>6 個模組 / Modules</span><span>30 題練習 / Questions</span><span>中英雙語 / ZH + EN</span></div>
+<div class="actions"><a href="student/index.html">學員版 Student ↗</a><a href="instructor/index.html">講師版 Instructor ↗</a></div></div></section>
+<section id="modules"><div class="intro"><h2>課程目錄　<span>Course modules</span></h2>
+<p>第一次體驗？先讀 GAI-101 手冊，再試著找出公告中沒有依據的三項資訊。<span class="translation" lang="en">Start with the GAI-101 handbook. Which three details in the draft lack evidence?</span></p></div>
+@ROWS@
+</section>
+<aside id="downloads"><h2>離線下載　<span>Downloads</span></h2>
+<p><a href="downloads/CourseBind-GAI-Student.zip">學員網站 / Student ZIP</a>　解壓後開啟 student/index.html，內含手冊、練習與測驗。<span class="translation" lang="en">Extract the ZIP and open student/index.html for handbooks, labs and quizzes.</span></p>
+<p><a href="downloads/CourseBind-GAI-Course.zip">完整課程 / Full course ZIP</a>　含講師解答、六份簡報、可編輯原始檔與雙版網站。<span class="translation" lang="en">Includes answer keys, six decks, editable sources and both websites.</span></p>
+<p><a href="downloads/CourseBind-GAI-Slides.zip">六份簡報 / Slides ZIP</a>　共 36 頁，含講者備註及解答。<span class="translation" lang="en">All 36 slides include speaker notes. The decks contain answers.</span></p></aside>
+<footer>合成案例，僅供展示。講師版與簡報含解答。請勿將整份示範包用於正式評量。<br>This demo uses synthetic records. Instructor materials and slides include answers. Do not use the complete demo package for formal assessment.</footer>
+</main></html>

@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "核對內附檔案 / Baseline",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-B",
+        "coursebind.py",
+        "baseline"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "建立課程 / Create",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-B",
+        "coursebind.py",
+        "create",
+        "examples/starter/course.json",
+        "courses/${input:folder}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "建立示範 / Demo",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-B",
+        "coursebind.py",
+        "create",
+        "examples/OPS.json",
+        "courses/OPS"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "驗證工具 / Tests",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-B",
+        "coursebind.py",
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "folder",
+      "type": "promptString",
+      "description": "新課程資料夾名稱",
+      "default": "NEW"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "prefix": "OPS",
+  "name": "收貨資料核對 / Receipt review",
+  "audience": "初任收貨人員 / New receiving staff",
+  "goal": "用合成收貨資料練習核對。 / Practise reconciling synthetic receipts.",
+  "stages": 1,
+  "modules": 2
+}

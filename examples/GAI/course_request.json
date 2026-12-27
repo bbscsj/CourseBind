@@ -1,0 +1,13 @@
+{
+  "prefix": "GAI",
+  "name": "生成式 AI 基礎 / Generative AI Fundamentals",
+  "goal": "以圖書館活動為例，從原始紀錄寫出可查證、保護隱私的雙語公告。 / Turn library event records into a verifiable bilingual notice that protects personal information.",
+  "audience": "初次接觸生成式 AI 的社區志工 / Community volunteers new to generative AI",
+  "stages": 2,
+  "modules": 6,
+  "duration_hours": 12,
+  "constraints": [
+    "全程使用合成資料 / Synthetic records only",
+    "不需要模型帳號 / No model account required"
+  ]
+}

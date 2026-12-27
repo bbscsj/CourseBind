@@ -1,0 +1,50 @@
+{
+  "prefix": "OPS",
+  "name": "收貨資料核對 / Receipt review",
+  "goal": "用合成收貨資料練習核對。 / Practise reconciling synthetic receipts.",
+  "modules": [
+    {
+      "id": "OPS-101",
+      "stage": 1,
+      "title_zh": "收貨數量核對",
+      "title_en": "Receiving reconciliation",
+      "hours": "待核准 / Pending",
+      "topics": [
+        "同一單位 / Common units",
+        "差異紀錄 / Variance log"
+      ],
+      "objective": "把箱數換算成件數，判斷實收差異。 / Convert cartons to pieces and identify discrepancies.",
+      "knowledge": "差異等於實收件數減去應收件數。負值表示短收。先確認每箱件數，再把散件加回總數。 / Subtract the expected count from the received count. A negative result means a shortage. Confirm the pack size before adding loose pieces.",
+      "case": "A 單應收 25 件。兩箱各 12 件，另有 1 件。實收 2 × 12 + 1 = 25 件，差異為零。 / Order A expects 25 pieces. Two cartons of 12 plus one loose piece give 25, so the variance is zero.",
+      "exercise": "B 單應收 50 件，收到 4 箱，每箱 12 件，另有 1 件。 / Order B expects 50 pieces. Four cartons of 12 and one loose piece arrived.",
+      "practice": "列出換算式，計算有正負號的差異，寫下待確認事項。 / Show the conversion, signed variance and follow-up question.",
+      "selfcheck": "散件算了幾次？差異的正負號代表什麼？ / How many times did you count loose pieces? What does the sign mean?",
+      "evidence": "交付含訂單編號、單位、算式及覆核人的核對表。 / Submit the order ID, units, arithmetic and reviewer.",
+      "expected": "B 單實收 49 件，差異為 −1 件。請第二人覆點散件。 / B received 49 pieces, a variance of −1. Ask a peer to recount loose pieces.",
+      "exception": "若箱標模糊，保留箱數並要求確認包裝規格。 / If a label is unreadable, record the carton count and request the pack size.",
+      "qa": [
+        [
+          "差異如何計算？ / How is variance calculated?",
+          "以實收減應收，保留正負號。 / Subtract expected from actual and retain the sign."
+        ],
+        [
+          "應收 19，收到兩箱各 10 件，差異多少？ / Expect 19 and receive two cartons of 10. What is the variance?",
+          "多收一件，20 − 19 = +1。 / The surplus is one piece, 20 − 19 = +1."
+        ],
+        [
+          "可把箱數直接與件數比較嗎？ / Can you compare cartons directly with pieces?",
+          "先統一為件數，再比較數量。 / Convert both quantities to pieces first."
+        ],
+        [
+          "如何記錄覆點？ / How would you record a recount?",
+          "列出原值、覆點值、時間和人員。 / Record both counts, time and reviewer."
+        ],
+        [
+          "包裝規格缺失怎麼辦？ / What if pack size is missing?",
+          "暫停換算並索取包裝資料。 / Pause conversion and obtain packing details."
+        ]
+      ],
+      "source": "合成案例 v1，教學草案 / Synthetic case v1, draft"
+    }
+  ]
+}

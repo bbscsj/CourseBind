@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["prefix", "name", "goal", "audience", "stages", "modules"],
+  "properties": {
+    "prefix": {"type":"string","pattern":"^[A-Z][A-Z0-9]{1,11}$"},
+    "name": {"type":"string","minLength":1},
+    "goal": {"type":"string","minLength":1},
+    "audience": {"type":"string","minLength":1},
+    "stages": {"type":"integer","minimum":1,"maximum":9},
+    "modules": {"type":"integer","minimum":1,"maximum":891},
+    "duration_hours": {"type":"number","exclusiveMinimum":0},
+    "weeks": {"type":"integer","minimum":1},
+    "industry": {"type":"string"},
+    "constraints": {"type":"array","items":{"type":"string"}}
+  },
+  "additionalProperties": false
+}

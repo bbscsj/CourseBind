@@ -1,0 +1,265 @@
+{
+  "prefix": "GAI",
+  "name": "生成式 AI 基礎 / Generative AI Fundamentals",
+  "goal": "以圖書館活動為例，從原始紀錄寫出可查證、保護隱私的雙語公告。 / Turn library event records into a verifiable bilingual notice that protects personal information.",
+  "modules": [
+    {
+      "id": "GAI-101",
+      "stage": 1,
+      "title_zh": "生成式 AI 能做什麼",
+      "title_en": "Generative AI basics",
+      "hours": 2,
+      "topics": [
+        "文字生成 / Text generation",
+        "事實依據 / Evidence"
+      ],
+      "objective": "區分改寫、推論和無根據的新增資訊。 / Separate paraphrases, inferences and unsupported additions.",
+      "knowledge": "模型可把紀錄改寫成流暢句子，但流暢度無法證明內容正確。把句子拆成短小的主張，逐項找出原文依據。 / A model can turn notes into fluent prose. Fluency cannot establish accuracy. Break each sentence into claims and find a source for each.",
+      "case": "A 卡寫「週六，閱覽室」。草稿寫「週六在閱覽室免費入場」。日期和地點有依據，費用未知，刪除「免費」。 / Card A says Saturday, reading room. The draft adds free admission. Keep the day and room. Remove the price claim.",
+      "exercise": "B 卡寫「讀書會，週日，限 20 人」。草稿寫「週日下午有 20 個空位，提供茶點」。 / Card B says Sunday book club, capacity 20. A draft promises 20 open seats on Sunday afternoon and refreshments.",
+      "practice": "標出每個可核對的主張，保留有依據的內容，重寫一句公告。 / Label each claim, retain supported information and write one sentence.",
+      "selfcheck": "上限和目前可報名人數有什麼差別？ / How does capacity differ from availability?",
+      "evidence": "交一份主張對照表和一行公告。 / Submit a claim table and one-line notice.",
+      "expected": "可寫「週日讀書會，限 20 人」。下午、剩餘名額與茶點均未確認。 / Write “Sunday book club, capacity 20.” Time of day, vacancies and refreshments are unconfirmed.",
+      "exception": "若來源不完整，列出缺漏並詢問主辦人。 / List missing details and ask the organizer.",
+      "qa": [
+        [
+          "改寫的基本要求是什麼？ / What must a paraphrase preserve?",
+          "保留原意及限定條件。 / Preserve meaning and constraints."
+        ],
+        [
+          "只知道週六，可以寫週六晚上嗎？ / Does Saturday imply evening?",
+          "不行，缺少時段。 / No, the time is unspecified."
+        ],
+        [
+          "語句流暢能證明正確嗎？ / Does fluency prove accuracy?",
+          "不能，仍需原始紀錄。 / No, check the source record."
+        ],
+        [
+          "如何核對一句包含日期與費用的話？ / How do you check a date and fee?",
+          "拆成兩個主張各自找依據。 / Verify each claim separately."
+        ],
+        [
+          "報名費空白怎麼寫？ / What if the fee is blank?",
+          "暫不列費用，向主辦人確認。 / Omit the fee and check with the organizer."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · Google ML Crash Course · https://developers.google.com/machine-learning/crash-course/llm"
+    },
+    {
+      "id": "GAI-102",
+      "stage": 1,
+      "title_zh": "語言模型如何接續文字",
+      "title_en": "How language models predict text",
+      "hours": 2,
+      "topics": [
+        "詞元 / Tokens",
+        "條件機率 / Conditional probability"
+      ],
+      "objective": "讀懂簡化的下一詞元機率表，解釋選字與事實的差別。 / Interpret a toy next-token distribution and distinguish prediction from evidence.",
+      "knowledge": "詞元可以是一個字或字的一部分。模型依上下文估計下一詞元的機率，選出後再接著預測。最高機率只是特定上下文下的偏好。 / A token may be a word or a fragment. The model estimates the next token given the context, appends a selection and repeats. The top probability is context dependent.",
+      "case": "「地點在」後的候選為甲館 0.6、乙館 0.4。每次取最高值會選甲館，但若通知單寫乙館，仍應採用乙館。 / After “venue,” Hall A scores 0.6 and B scores 0.4. Greedy selection picks A. If the event sheet says B, use B.",
+      "exercise": "C 卡指定丙館。玩具模型把甲、乙、丙三館各當一個詞元，機率依序為 0.5、0.3、0.2。 / Card C specifies Hall C. A toy model treats A, B and C as single tokens with probabilities 0.5, 0.3 and 0.2.",
+      "practice": "算出總和，寫下取最大值的結果，再決定要公告哪一館。 / Sum the probabilities, select the largest and decide which hall to announce.",
+      "selfcheck": "你能說明為何預測和公告可能不同嗎？ / Why might the prediction differ from the notice?",
+      "evidence": "交一張含總和、預測及依據的表。 / Submit the sum, prediction and source.",
+      "expected": "總和為 1。最大值選甲館，公告依 C 卡採用丙館。 / The total is 1. Greedy selection yields A. Announce C based on the card.",
+      "exception": "機率並列時記為平手，不自行補上選擇規則。 / Report ties unless a tie-break rule is supplied.",
+      "qa": [
+        [
+          "詞元一定是完整單字嗎？ / Is a token always a word?",
+          "也可以只是字的一部分。 / It may be a fragment."
+        ],
+        [
+          "兩個候選為 0.7 和 0.3，貪婪選擇取哪個？ / Which of 0.7 and 0.3 wins greedily?",
+          "選機率為 0.7 的候選。 / Select the candidate at 0.7."
+        ],
+        [
+          "高機率代表場地已確認嗎？ / Does high probability confirm a venue?",
+          "不能據此確認場地。 / A venue requires independent evidence."
+        ],
+        [
+          "選出一個詞元後如何繼續？ / What follows a selection?",
+          "加到上下文再估計下一個詞元。 / Append it and predict again."
+        ],
+        [
+          "完整表合計只有 0.8 怎麼辦？ / What if the full table totals 0.8?",
+          "檢查是否漏列或抄錯數值。 / Check omissions and transcription errors."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · Google ML Crash Course · https://developers.google.com/machine-learning/crash-course/llm"
+    },
+    {
+      "id": "GAI-103",
+      "stage": 1,
+      "title_zh": "寫出可驗收的提示詞",
+      "title_en": "Prompt design",
+      "hours": 2,
+      "topics": [
+        "任務界線 / Task boundaries",
+        "輸出格式 / Output format"
+      ],
+      "objective": "寫出包含來源、任務、格式及缺值規則的提示詞。 / Write a prompt specifying source, task, format and missing-value rules.",
+      "knowledge": "先限定可用的資料，再指定交付格式。用一筆缺值測試檢查模型是否擅自補寫。格式正確的答案仍須核對內容。 / Limit the evidence, then specify the deliverable. Test a missing field to catch invented details. Check content even when formatting is correct.",
+      "case": "「寫一則公告」沒有交代缺值規則。改為「只讀 D 卡，輸出活動與費用兩欄；缺值填未知」。若只有活動名，費用就填未知。 / Replace “Write a notice” with “Use card D only. Return event and fee. Mark absent values unknown.” An event name alone leaves the fee unknown.",
+      "exercise": "E 卡寫「繪本夜，週五」。要輸出活動、日期和場地三欄，空白欄位統一寫待確認。 / Card E says Picture Book Night, Friday. Return event, day and venue. Use Pending for missing values.",
+      "practice": "寫出提示詞，和同伴交換後按字面執行一次。 / Write a prompt and have a partner follow it literally.",
+      "selfcheck": "另一個人能從你的指令判定欄位順序嗎？ / Can a partner infer the field order from your prompt?",
+      "evidence": "交提示詞與一筆測試輸出。 / Submit the prompt and a test row.",
+      "expected": "提示詞應限定 E 卡及欄位順序。輸出為繪本夜、週五、待確認。 / Restrict input to E and state the order. Expect Picture Book Night, Friday, Pending.",
+      "exception": "若對方補了場地，加上禁止猜測的指令後重測。 / If a venue is invented, explicitly forbid guessing and retry.",
+      "qa": [
+        [
+          "提示詞中的來源限制有何用？ / Why constrain sources?",
+          "界定哪些資料可用。 / It defines admissible inputs."
+        ],
+        [
+          "要固定三欄應提供什麼？ / How do you request three fixed fields?",
+          "列出欄名與順序。 / Give names and order."
+        ],
+        [
+          "完整的表格一定正確嗎？ / Is a complete table accurate?",
+          "仍可能填入沒有依據的數值。 / It may contain unsupported values."
+        ],
+        [
+          "如何測試缺值規則？ / How do you test missing values?",
+          "故意省略一欄並檢查替代文字。 / Omit a field and inspect the fallback."
+        ],
+        [
+          "兩張卡的日期不同怎麼辦？ / What if dates disagree?",
+          "標記衝突，請負責人確認。 / Flag the conflict for the owner."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · Google AI · https://ai.google.dev/gemini-api/docs/prompting-strategies"
+    },
+    {
+      "id": "GAI-201",
+      "stage": 2,
+      "title_zh": "把草稿交給下一位同事",
+      "title_en": "Designing a review workflow",
+      "hours": 2,
+      "topics": [
+        "資料整理 / Extraction",
+        "人工覆核 / Human review"
+      ],
+      "objective": "設計從原始紀錄到待審公告的交接流程。 / Design a handoff from raw notes to a notice awaiting review.",
+      "knowledge": "把工作分成擷取、改寫和覆核。每一步保留輸入編號及版本，標清誰可以決定下一步。遇到衝突，先留下問題。 / Split extraction, drafting and review. Keep input IDs and versions. Name the person responsible for each decision and record conflicts.",
+      "case": "F1 寫「週一」，F2 註明「取代 F1，改週二」。擷取時保留兩版，草稿使用週二，覆核人對照取代說明。 / F1 says Monday. F2 explicitly replaces F1 with Tuesday. Keep both records, draft Tuesday and have a reviewer verify the replacement.",
+      "exercise": "G1 記錄週五在南館舉辦繪本夜。G2 同樣寫週五，地點改為北館，兩份都沒有版本說明。 / G1 lists Friday Picture Book Night at South Hall. G2 lists Friday at North Hall. Neither has revision information.",
+      "practice": "沿用三欄格式，標出衝突、下一位負責人與發布條件。 / Use three fields. Record the conflict, next owner and release condition.",
+      "selfcheck": "你是否僅憑編號就決定哪份較新？ / Did you infer recency from an ID alone?",
+      "evidence": "交草稿、來源編號與交接紀錄。 / Submit the draft, source IDs and handoff log.",
+      "expected": "保留週五繪本夜，場地待確認。主辦人確認並由覆核人核對後才可發布。 / Keep Friday Picture Book Night. Hold the venue until the organizer confirms it and a reviewer checks it.",
+      "exception": "無人能確認場地時，維持待審狀態。 / Without confirmation, keep the draft on hold.",
+      "qa": [
+        [
+          "分步處理有何好處？ / Why separate steps?",
+          "能定位誤差發生在哪一步。 / It helps locate errors."
+        ],
+        [
+          "新通知明確取代舊版，應保存什麼？ / What should a revision retain?",
+          "保存兩版與取代關係。 / Retain both records and the supersession note."
+        ],
+        [
+          "編號較大就較新嗎？ / Does a larger ID mean newer?",
+          "除非規則明訂，否則不能推定。 / Only if a rule says so."
+        ],
+        [
+          "交接紀錄應列誰？ / Who belongs in a handoff?",
+          "列出下一位負責人和覆核人。 / Name the next owner and reviewer."
+        ],
+        [
+          "沒有覆核人能否標示通過？ / Can a draft pass without a reviewer?",
+          "應保持待審並安排人員。 / Keep it pending and assign a reviewer."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · NIST AI 600-1 · https://doi.org/10.6028/NIST.AI.600-1"
+    },
+    {
+      "id": "GAI-202",
+      "stage": 2,
+      "title_zh": "逐項核對雙語公告",
+      "title_en": "Verifying bilingual output",
+      "hours": 2,
+      "topics": [
+        "主張核對 / Claim checking",
+        "數值與單位 / Values and units"
+      ],
+      "objective": "逐項核對公告中的人數、時間和雙語差異。 / Check headcounts, times and discrepancies between languages.",
+      "knowledge": "將每個數字連同單位抄回對照表。先算出基準值，再分別比對兩種語言，分類為符合、衝突或缺少依據。 / Record each number with its unit. Compute the reference value first. Compare each language independently and label claims supported, conflicting or unsupported.",
+      "case": "H 卡寫 14:00 開始，活動 90 分鐘。草稿稱 15:00 結束。加一小時再加 30 分鐘，正確結束時間為 15:30。 / H starts at 14:00 and lasts 90 minutes. A draft ends it at 15:00. Adding one hour and 30 minutes gives 15:30.",
+      "exercise": "J 卡共 24 席，已訂 9 席，無保留席。中文寫剩 15 席，英文寫 14 seats left，兩版均稱免費。 / J has 24 seats, 9 booked, no holds. Chinese says 15 left, English says 14. Both promise free admission.",
+      "practice": "重算餘額，逐項分類並改寫雙語公告。 / Recompute vacancies, label claims and revise both notices.",
+      "selfcheck": "兩種語言都說免費，是否等於有來源？ / Does bilingual agreement establish a price?",
+      "evidence": "交核算式與修正版公告。 / Submit the calculation and corrected notice.",
+      "expected": "24 減 9 為 15。英文應改為 15 seats left。費用缺少依據，兩版皆刪。 / 24 minus 9 gives 15. Correct the English count to 15 and remove both price claims.",
+      "exception": "若有候補或保留席，先查明扣除規則。 / Check hold and waitlist rules before recalculating.",
+      "qa": [
+        [
+          "為什麼抄錄單位？ / Why record units?",
+          "避免把場次和人數相加。 / Avoid combining sessions with people."
+        ],
+        [
+          "30 席訂出 12 席，無保留席，剩多少？ / Of 30 seats, 12 booked and none held. How many remain?",
+          "尚有 18 席。 / Eighteen remain."
+        ],
+        [
+          "來源未寫價格代表免費嗎？ / Does silence imply free admission?",
+          "價格未知。 / The fee is unknown."
+        ],
+        [
+          "如何核對兩版文字？ / How do you verify both languages?",
+          "分別對照同一份原始資料。 / Compare each against the same source."
+        ],
+        [
+          "兩版資料時間不同怎麼處理？ / What if timestamps differ?",
+          "先統一基準時間再計算。 / Align the snapshot time first."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · NIST AI 600-1 · https://doi.org/10.6028/NIST.AI.600-1"
+    },
+    {
+      "id": "GAI-203",
+      "stage": 2,
+      "title_zh": "負責任地使用活動資料",
+      "title_en": "Responsible data use",
+      "hours": 2,
+      "topics": [
+        "資料最小化 / Data minimization",
+        "發布檢查 / Release review"
+      ],
+      "objective": "為公開公告選出必要欄位，移除私人聯絡資料。 / Select essential fields for a public notice and omit private contact details.",
+      "knowledge": "本練習只允許公開活動、日期、場館與公用信箱。先選出允許欄位才交給撰稿工具。覆核時也檢查附件、備註與檔名。 / This exercise allows event, day, venue and a shared inbox. Select fields before drafting. Inspect attachments, notes and filenames during review.",
+      "case": "K 卡含講師私人信箱和服務台信箱。讀者只需聯絡服務台，因此草稿只使用公用信箱，原卡留在受限資料夾。 / K contains a private address and a help desk inbox. Readers need only the desk. Use its inbox and keep the original restricted.",
+      "exercise": "L 卡為週五南館繪本夜，公用信箱 desk@example.org，報名編號 R7，另附個人需求表。 / L lists Friday Picture Book Night, South Hall, desk@example.org, registration R7 and a personal needs form.",
+      "practice": "依允許清單寫一行公告，列出應排除的資料和附件。 / Draft one line and list exclusions using the allowed fields.",
+      "selfcheck": "即使公告正文已清理，附件是否仍會透露個人資訊？ / Could an attachment still disclose personal details?",
+      "evidence": "交公開版本與排除理由。 / Submit the public text and reasons for exclusions.",
+      "expected": "公告只留週五南館繪本夜及公用信箱。排除 R7 和需求表，兩者都與公開通知無關。 / Keep the event, Friday, South Hall and shared inbox. Exclude R7 and the form as unnecessary.",
+      "exception": "無法判定信箱是否公用時，先移除並請負責人確認。 / Omit an uncertain address until its owner confirms public use.",
+      "qa": [
+        [
+          "什麼是資料最小化？ / What is data minimization?",
+          "只使用完成任務必要的資料。 / Use only what the task requires."
+        ],
+        [
+          "公告需要報名者名單嗎？ / Does this notice need a roster?",
+          "不需要，讀者只需活動資訊。 / No, readers need event details."
+        ],
+        [
+          "刪除名字就能公開整份需求表嗎？ / Is removing names enough to share the form?",
+          "仍有不必要的個人資訊，應排除。 / Exclude it because unnecessary details remain."
+        ],
+        [
+          "除了正文還要檢查什麼？ / What else should be reviewed?",
+          "核對檔名、備註與附件。 / Check filenames, notes and attachments."
+        ],
+        [
+          "信箱用途不明怎麼辦？ / What if an inbox has no stated purpose?",
+          "暫停使用，詢問資料負責人。 / Withhold it and check with the data owner."
+        ]
+      ],
+      "source": "合成教案，示範用 / Synthetic lesson, demo · NIST AI 600-1 · https://doi.org/10.6028/NIST.AI.600-1"
+    }
+  ]
+}

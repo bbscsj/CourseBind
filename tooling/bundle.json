@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "files": {
+    "templates/Course.md": "c8b67019c7d9412a8a2b9cb1054f920f9a6f6e72333a5f4644a2b949e9c4af35",
+    "templates/Presentation.pptx": "9be395caee0774031d0809ccec51d1a50baf3aadcb1c8f45efd3fdfb95565d28",
+    "templates/module/Assessment_Link.md": "3859c3383a92a617b8a42a5ca1ddb401af9070d8e06d4a89ddc4bf7ee957329e",
+    "templates/module/Instructor_Guide.md": "340ae6cc53758002a6779ca033f0d448371dc46d46e31122a24d4d175f26f3cb",
+    "templates/module/Lab_Guide.md": "11c8de2e038f15b65e4a75305dfbdce087377be2f42d2433d0c0da8e0f65b79f",
+    "templates/module/Module_Specification.md": "e3ddb6f0918b19ada4b0ad23c4b20c90d01caa7c8068a0e6137641c8e0ceb1d2",
+    "templates/module/Practical_Assessment_Link.md": "a41861e469b1be27c1b5e8c02efbdf7b3cd9fe671c9acbc0aa428c11c471fdf7",
+    "templates/module/Presentation_Outline.md": "49e0bb9a02b7e7450232203340a301860dd347196e400fcc797af13c38aa7103",
+    "templates/module/Student_Handbook.md": "f074fb9f5f2078617411ba5d6b2bdc0bd109bb60a4933484c71cc833f74a328e",
+    "templates/module/lab/worksheet.md": "e64ab5b1e9db56c7343d43e405e0e19ad77f1325778219d423e1438e7ab05846",
+    "tooling/runtime/.gitignore": "c0d4207e4f8c8e28d7e3c6b93c5542fcbcf10111ee46895f45af4b32b863e40a",
+    "tooling/runtime/md2html_tool/README.md": "ee3436d29951881f5bcf1a1629d241ddefcf8308d1d61386cb252e8ad58b95cb",
+    "tooling/runtime/md2html_tool/__init__.py": "c9b0bf0744839594fdb142bbf6c2e627d1ecf547764a6ed97512cfe16baba5f8",
+    "tooling/runtime/md2html_tool/__main__.py": "fdaedebb32c4d6d6c2bce8a56d4f87b5363c42b2e2740dbebc4fefc136cafeae",
+    "tooling/runtime/md2html_tool/converter.py": "80814f3d990b5b3fd79f7e8fcaf77d752a2de8aa49b633fce90c623c19c18f91",
+    "tooling/runtime/md2html_tool/renderer.py": "9e67adc7379a8f6ca6e2e60e58394f3cfaf722ba5abba3ba6e2e87482ec97f55",
+    "tooling/runtime/md2html_tool/vendor/LICENSE": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+    "tooling/runtime/md2html_tool/vendor/THIRD_PARTY_NOTICES": "f02144da250c3edd48ec98363e65b5504d9d3470f6d18e830b20800b33f9b6d6",
+    "tooling/runtime/md2html_tool/vendor/mermaid.min.js": "c0891e4c0413d0710ad193b431d8cbbe9d031636e51c467d11daa4721ba22094",
+    "tooling/runtime/site_builder/README.md": "5fb3086d7475efa65feb06f3afc6a37894c10aad4d7f5f57e64fe41dfd7c9278",
+    "tooling/runtime/site_builder/__init__.py": "9b5f1f04ab162619c1304094b4c7eb5a3179d1316256146cb614a242654a1134",
+    "tooling/runtime/site_builder/__main__.py": "4cb573d9e7b27cb6d5da56cb16a1864209a5a87dc98053eb140774ae893b0d89",
+    "tooling/runtime/site_builder/builder.py": "2cbf942597ce7aa40f930807ed57603d415d5b3f6b97193cb7e133610ae4d05f",
+    "tooling/runtime/site_builder/profiles/instructor.json": "9e295fe8723c14be844cad48310d5f2c3a05bbda9bd5c23729d9fec63bd3024c",
+    "tooling/runtime/site_builder/profiles/student.json": "fd451842b04713a43236df9e25d1e3919e226a2d81bd2153402de3252dd6639a",
+    "tooling/runtime/tests/test_md2html.py": "915d202b0e46d4aada2760bd2ffa126e9c78d990727ec08098f47896c9230fb9",
+    "tooling/runtime/tests/test_site_builder.py": "8b8df8ab097f867fa6a7f69dbf359034beb8395c2b69ab450f1d75aa6344908d"
+  }
+}

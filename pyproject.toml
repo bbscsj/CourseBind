@@ -1,0 +1,24 @@
+[project]
+name = "coursebind"
+version = "1.0.0"
+license = {file = "LICENSE"}
+description = "AI-assisted bilingual course authoring and publishing toolkit"
+requires-python = ">=3.12"
+dependencies = [
+    "mistune>=3.0,<4",
+    "playwright>=1.49,<2",
+]
+
+# Install dependencies in the client environment. Run scripts from the workspace.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

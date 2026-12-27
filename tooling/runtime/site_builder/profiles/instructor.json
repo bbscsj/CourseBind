@@ -1,0 +1,13 @@
+{
+  "name": "instructor",
+  "title": "講師版 / Instructor Edition",
+  "home": "README.md",
+  "pages": [
+    "**/*.md"
+  ],
+  "attachments": [
+    "**/*.pptx",
+    "**/*.json"
+  ],
+  "exclude": []
+}

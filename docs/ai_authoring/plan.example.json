@@ -1,0 +1,20 @@
+{
+  "modules": [
+    {
+      "id": "OPS-101",
+      "stage": 1,
+      "title_zh": "收貨數量核對",
+      "title_en": "Receiving reconciliation",
+      "objective": "把箱數換算成件數，判斷實收差異。 / Convert cartons to pieces and identify discrepancies.",
+      "hours": "待核准 / Pending"
+    },
+    {
+      "id": "OPS-102",
+      "stage": 1,
+      "title_zh": "辨識重複收貨紀錄",
+      "title_en": "Duplicate receipt review",
+      "objective": "區分重送與資料衝突，保留可追溯紀錄。 / Distinguish retries from conflicts and retain an audit trail.",
+      "hours": "待核准 / Pending"
+    }
+  ]
+}

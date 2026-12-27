@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CourseBind · 快速入門 / Quick start</title>
+<style>body{margin:0;background:#f7f6f1;color:#142f38;font:17px/1.7 system-ui}main{max-width:780px;margin:auto;padding:6vw 5vw}header{border-bottom:3px solid #14817c}small{color:#146662;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(28px,6vw,48px);line-height:1.25;margin:.4em 0}h2{font-size:22px;margin-top:1.6em}pre{background:#103945;color:#e9fcfc;padding:1em;overflow:auto;border-radius:9px}code,pre{font-size:15px}strong{color:#126360}h1 span{display:block;font-size:.58em;margin-top:10px;color:#146958}h2 span{font-size:.75em;color:#146958;font-weight:500}.translation{display:block;color:#415e64;margin-top:.4em;font-size:16px}p{overflow-wrap:anywhere}</style>
+<main><header><small>COURSEBIND　／　QUICK START</small><h1>建立第一門雙語課程 <span lang="en">Build your first bilingual course</span></h1><p>從合成範例開始，確認學員和講師各自能看到的內容。<span class="translation" lang="en">Use the synthetic example to see which materials students and instructors can access.</span></p></header>
+<h2>01　準備環境 <span lang="en">Set up Python</span></h2><p>請在含 coursebind.py 的資料夾使用 Python 3.12 以上的虛擬環境，執行 <code>python -m pip install .</code>。有 Mermaid 圖表時再執行 <code>python -m playwright install chromium</code>。<span class="translation" lang="en">In the folder containing coursebind.py, activate a Python 3.12+ virtual environment and run <code>python -m pip install .</code>. For Mermaid diagrams, also run <code>python -m playwright install chromium</code>.</span></p>
+<h2>02　選擇起點 <span lang="en">Choose a starting point</span></h2><p><strong>新建課程</strong>　在開發工作區執行下方指令。也能在 Copilot 用 /coursebind，或在 Codex 用 $coursebind 後接主題和學員需求。<span class="translation" lang="en"><strong>New course</strong>　Run the commands below in the project workspace. Alternatively, enter /coursebind in Copilot or $coursebind in Codex followed by your topic and audience needs.</span></p>
+<pre>python coursebind.py baseline
+python coursebind.py create examples/OPS.json courses/OPS
+cd courses/OPS</pre>
+<p><strong>已有課程</strong>　若資料夾裡已有 defaults/ 和 AUTHORING.md，跳過新建步驟，從該課程的 course.json 繼續修改。<span class="translation" lang="en"><strong>Existing course</strong>　If the folder contains defaults/ and AUTHORING.md, skip creation and continue editing its course.json.</span></p>
+<h2>03　產出教材 <span lang="en">Generate materials</span></h2><pre>python coursebind.py sync
+python coursebind.py check
+python coursebind.py slides
+python coursebind.py build
+python coursebind.py verify</pre>
+<h2>04　核對兩種版本 <span lang="en">Check both editions</span></h2><p>開啟 site/student/index.html 檢查題目和附件，從 site/instructor/index.html 核對講師指南、簡報和解答。請分開保存兩個版本。<span class="translation" lang="en">Open site/student/index.html to check questions and attachments. Review instructor guides, slides and keys in site/instructor/index.html. Keep the two editions separate.</span></p>
+<p>執行 <code>python coursebind.py preflight</code> 檢查待補事項。OPS 範例尚未核定時數、評量與課程政策，會停在此步驟。所有指令都在本機執行，不會發布課程。<span class="translation" lang="en">Run <code>python coursebind.py preflight</code> to list outstanding items. The OPS sample stops here because hours, assessments and course policies await approval. These commands run locally and never publish the course.</span></p></main></html>

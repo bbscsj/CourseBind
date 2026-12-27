@@ -1,0 +1,93 @@
+{
+  "prefix": "OPS",
+  "name": "收貨資料核對 / Receipt review",
+  "goal": "用合成收貨資料練習核對。 / Practise reconciling synthetic receipts.",
+  "modules": [
+    {
+      "id": "OPS-101",
+      "stage": 1,
+      "title_zh": "收貨數量核對",
+      "title_en": "Receiving reconciliation",
+      "hours": "待核准 / Pending",
+      "topics": [
+        "同一單位 / Common units",
+        "差異紀錄 / Variance log"
+      ],
+      "objective": "把箱數換算成件數，判斷實收差異。 / Convert cartons to pieces and identify discrepancies.",
+      "knowledge": "差異等於實收件數減去應收件數。負值表示短收。先確認每箱件數，再把散件加回總數。 / Subtract the expected count from the received count. A negative result means a shortage. Confirm the pack size before adding loose pieces.",
+      "case": "A 單應收 25 件。兩箱各 12 件，另有 1 件。實收 2 × 12 + 1 = 25 件，差異為零。 / Order A expects 25 pieces. Two cartons of 12 plus one loose piece give 25, so the variance is zero.",
+      "exercise": "B 單應收 50 件，收到 4 箱，每箱 12 件，另有 1 件。 / Order B expects 50 pieces. Four cartons of 12 and one loose piece arrived.",
+      "practice": "列出換算式，計算有正負號的差異，寫下待確認事項。 / Show the conversion, signed variance and follow-up question.",
+      "selfcheck": "散件算了幾次？差異的正負號代表什麼？ / How many times did you count loose pieces? What does the sign mean?",
+      "evidence": "交付含訂單編號、單位、算式及覆核人的核對表。 / Submit the order ID, units, arithmetic and reviewer.",
+      "expected": "B 單實收 49 件，差異為 −1 件。請第二人覆點散件。 / B received 49 pieces, a variance of −1. Ask a peer to recount loose pieces.",
+      "exception": "若箱標模糊，保留箱數並要求確認包裝規格。 / If a label is unreadable, record the carton count and request the pack size.",
+      "qa": [
+        [
+          "差異如何計算？ / How is variance calculated?",
+          "以實收減應收，保留正負號。 / Subtract expected from actual and retain the sign."
+        ],
+        [
+          "應收 19，收到兩箱各 10 件，差異多少？ / Expect 19 and receive two cartons of 10. What is the variance?",
+          "多收一件，20 − 19 = +1。 / The surplus is one piece, 20 − 19 = +1."
+        ],
+        [
+          "可把箱數直接與件數比較嗎？ / Can you compare cartons directly with pieces?",
+          "先統一為件數，再比較數量。 / Convert both quantities to pieces first."
+        ],
+        [
+          "如何記錄覆點？ / How would you record a recount?",
+          "列出原值、覆點值、時間和人員。 / Record both counts, time and reviewer."
+        ],
+        [
+          "包裝規格缺失怎麼辦？ / What if pack size is missing?",
+          "暫停換算並索取包裝資料。 / Pause conversion and obtain packing details."
+        ]
+      ],
+      "source": "合成案例 v1，教學草案 / Synthetic case v1, draft"
+    },
+    {
+      "id": "OPS-102",
+      "stage": 1,
+      "title_zh": "辨識重複收貨紀錄",
+      "title_en": "Duplicate receipt review",
+      "hours": "待核准 / Pending",
+      "topics": [
+        "事件編號 / Event ID",
+        "衝突處理 / Conflict review"
+      ],
+      "objective": "區分重送與資料衝突，保留可追溯紀錄。 / Distinguish retries from conflicts and retain an audit trail.",
+      "knowledge": "本案例的事件編號代表一次收貨。同編號同數量視為重送，只計一次。同編號不同數量時，整組暫停計入。 / In this exercise each ID denotes one receipt. Count identical retries once. Hold the entire group if quantities conflict.",
+      "case": "R1 記錄 8、8 件，R2 記錄 3 件。R1 第二筆為重送，合計 11 件。 / R1 records 8 twice and R2 records 3. Ignore the R1 retry for a total of 11.",
+      "exercise": "事件依序為 K1 5 件、K2 7 件、K1 5 件、K2 9 件、K3 2 件。 / Events in order are K1 5, K2 7, K1 5, K2 9 and K3 2 pieces.",
+      "practice": "依事件分組，比對組內件數，分別列出可計入與待查項目。 / Group by ID, compare quantities and list accepted and held groups.",
+      "selfcheck": "有沒有把衝突資料的第一筆也排除？ / Did you exclude the first record of each conflicting group too?",
+      "evidence": "交付分組表、可計入總量及待查原因。 / Submit grouped rows, accepted total and reasons for holds.",
+      "expected": "K1 計 5 件，K3 計 2 件，共 7 件。K2 兩筆均待查。 / Count 5 from K1 and 2 from K3 for 7. Hold both K2 rows.",
+      "exception": "缺少編號時另列待查，不可按件數合併。 / Hold unidentified rows separately. Never merge by quantity alone.",
+      "qa": [
+        [
+          "什麼是重送？ / What defines a retry here?",
+          "同事件編號與同件數再次出現。 / The same ID and quantity recur."
+        ],
+        [
+          "X 記錄 4、4，Y 記錄 6，合計多少？ / X has 4 twice, Y has 6. Total?",
+          "合計 10 件，X 只計一次。 / Total 10 pieces, counting X once."
+        ],
+        [
+          "能用最後一筆解決數量衝突嗎？ / Can the last row settle a conflict?",
+          "本案例要求整組待查。 / This exercise requires holding the full group."
+        ],
+        [
+          "如何讓同伴重做判斷？ / How can a peer reproduce your decision?",
+          "保留原列號、群組、處理理由與小計。 / Keep row numbers, groups, reasons and subtotals."
+        ],
+        [
+          "缺少事件編號如何處理？ / How do you handle a missing ID?",
+          "另存待查，請來源提供識別碼。 / Hold separately and request an ID from the source."
+        ]
+      ],
+      "source": "合成案例 v1，教學草案 / Synthetic case v1, draft"
+    }
+  ]
+}
