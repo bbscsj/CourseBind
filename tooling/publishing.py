@@ -132,29 +132,83 @@ def links(out):
             count+=1
     print(out.name,count,'internal links')
 
+def split_text(text, limit):
+    """Prefer sentence boundaries near the end of each available text area."""
+    from unicodedata import east_asian_width
+    while text:
+        width = 0
+        stop = 0
+        for i, char in enumerate(text):
+            width += 2 if east_asian_width(char) in ('W','F') else 1
+            if width > limit:
+                break
+            if char in '。！？' or (char in '.!?' and text[i+1:i+2].isspace()):
+                stop = i+1
+        else:
+            yield text
+            return
+        if stop < i//2:
+            stop = max(text.rfind(c,0,i)+1 for c in ' ，、；,')
+        cut = stop if stop >= i//2 else i
+        yield text[:cut].strip()
+        text = text[cut:].lstrip()
+
+
 def plan(m,outline):
-    parts=[]
-    for block in re.split(r'^## ',outline,flags=re.M)[1:]:
-        title,body=block.split('\n',1)
-        title=re.sub(r'^\d+\. +','',title)
-        zh=[]; en=[]
+    from itertools import zip_longest
+    parts = []
+    cues = [m['objective']]
+    def add(title, left, right, cue):
+        pages = list(zip_longest(split_text(left,196),split_text(right,290),fillvalue=''))
+        need(title and pages,m['id']+' 空白章節 / Empty slide section')
+        for n,(first,second) in enumerate(pages,1):
+            suffix = f' ({n}/{len(pages)})' if len(pages)>1 else ''
+            parts.append([title+suffix,first,second])
+            cues.append(cue)
+
+    for block in re.split(r'^## +',outline,flags=re.M)[1:]:
+        heading,_,body = block.partition('\n')
+        title = re.sub(r'^\d+\. +','',heading).strip()
+        left, right, notes = [], [], []
         for line in body.splitlines():
-            if not line.strip():
+            line = line.strip()
+            if not line:
                 continue
-            left,sep,right=line.partition(' / ')
-            need(sep and re.search('[一-鿿]',left) and re.search('[A-Za-z]',right),m['id']+' 請以「中文 / English」排列大綱各段')
-            zh.append(left);en.append(right)
-        need(zh and len(''.join(zh))<=105 and len(' '.join(en))<=320,m['id']+' 請精簡大綱 '+title)
-        # Give slide readers that only wrap on spaces a break between CJK sentences.
-        body_zh = re.sub(r'(?<=。)(?=[一-鿿])', ' ', ' '.join(zh))
-        parts.append([title,body_zh,' '.join(en)])
-    need(len(parts)==5,'需要五節大綱')
-    cues=['請學員先分享一次核對紀錄的經驗。 / Ask learners about a record they checked.',
-          '請學員說明課後要交付什麼。 / Ask learners what evidence they will submit.',
-          '請用一個反例討論適用範圍。 / Explore the limits with a counterexample.',
-          '先遮住結果，請同伴說明判斷步驟。 / Hide the result and ask a partner to explain the reasoning.',
-          m['selfcheck'],m['exception']]
-    return {**{k:m[k] for k in ('id','title_zh','title_en','source')},'parts':parts,'cues':cues}
+            if line.startswith('>'):
+                notes.append(line[1:].strip())
+                continue
+            first,_,second = line.partition(' / ')
+            left.append(first.strip())
+            if second.strip():
+                right.append(second.strip())
+        prompts = {
+            '本節任務 / Task':'請學員用自己的話說明任務。 / Ask learners to restate the task.',
+            '判斷依據 / Reasoning':'哪個條件改變時，結論也會改變？ / Which assumption would change the conclusion?',
+            '案例示範 / Demonstration':'先請學員預測結果，再核對案例。 / Ask for a prediction before discussing the outcome.',
+            '核對與回饋 / Debrief':m.get('exception',m['selfcheck'])
+        }
+        cue = ' '.join(notes).strip() or prompts.get(title,m['selfcheck'])
+        add(title,' '.join(left).strip(),' '.join(right).strip(),cue)
+    need(parts,m['id']+' 需至少一節 / Add a ## heading')
+    if m.get('slide_questions'):
+        for n,(prompt,answer) in enumerate(m['qa'],1):
+            pairs = []
+            option = 0
+            for line in prompt.splitlines():
+                if not line.strip():
+                    continue
+                prefix = ''
+                if line.startswith('- '):
+                    option += 1
+                    prefix = f'  ({option}) '
+                    line = line[2:]
+                left, sep, right = line.partition(' / ')
+                pairs.append((prefix+left,sep,prefix+right if right else ''))
+            add(f'課堂提問 / Question {n}', ' '.join(x for x,_,_ in pairs),
+                ' '.join(y for _,_,y in pairs),answer)
+    return dict(id=m['id'],title_zh=m['title_zh'],title_en=m['title_en'],
+                source=m['source'],parts=parts,cues=cues)
+
 
 def slides(root,data,folder,pptx):
     template=root/'templates/Presentation.pptx'
@@ -178,10 +232,10 @@ def slides(root,data,folder,pptx):
             dest=t/spec['id']/'result/Presentation.pptx'
             dest.parent.mkdir(parents=True)
             populate(template,dest,spec)
-        for m,dest in targets:
+        for (m,_),spec in zip(targets,specs):
             src=t/m['id']/'result/Presentation.pptx'
             count=pptx(src)
-            need(count==6,'簡報頁數不符')
+            need(count==1+len(spec["parts"]),'簡報頁數不符')
             row=next(l for l in text.splitlines() if l.startswith('|'+m['id']+'|'))
             need('|待製作 / Not built|' in row,'請先核對索引 '+m['id'])
             text=text.replace(row,row.replace('|待製作 / Not built|',f'|{count}|')[:-1]+f' [PPTX](../{folder(m)}/Presentation.pptx)|')
@@ -215,22 +269,73 @@ def preflight(root,data,folder,kinds):
 
 
 def populate(template,dest,spec):
-    # Only substitute text in the existing six-slide teaching template.
+    """Reuse the cover and lesson placeholders, including their native notes."""
     from zipfile import ZipFile, ZIP_DEFLATED
+    from uuid import uuid5, NAMESPACE_URL
     from xml.sax.saxutils import escape
     import xml.etree.ElementTree as ET
-    values=[[spec['title_zh'],spec['title_en'],spec['id']],*spec['parts']]
+
+    values = [[spec['title_zh'],spec['title_en'],spec['id']], *spec['parts']]
+    count = len(values)
+    need(len(spec['cues'])==count,'Missing speaker notes')
+    rel_ns = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    pres = 'ppt/presentation.xml'
+    rels = 'ppt/_rels/presentation.xml.rels'
+    types = '[Content_Types].xml'
+    files = ('ppt/slides/slide{}.xml','ppt/notesSlides/notesSlide{}.xml',
+             'ppt/slides/_rels/slide{}.xml.rels','ppt/notesSlides/_rels/notesSlide{}.xml.rels')
+
+    def fill(raw,strings):
+        pattern = r'(<a:t>)(.*?)(</a:t>)'
+        need(len(re.findall(pattern,raw,re.S))==len(strings),'Unexpected template fields')
+        runs = iter(strings)
+        result = re.sub(pattern,lambda m:m[1]+escape(next(runs))+m[3],raw,flags=re.S)
+        need([x.text or '' for x in ET.fromstring(result).iterfind('.//{*}t')]==strings,
+             'Slide text mismatch')
+        return result
+
     with ZipFile(template) as source, ZipFile(dest,'x',ZIP_DEFLATED) as output:
+        presentation, relations, content = [ET.fromstring(source.read(p)) for p in (pres,rels,types)]
+        ids = presentation.find('{*}sldIdLst')
+        slide_tag = ids[0].tag
+        ids.clear()
+        for rel in list(relations):
+            if rel.get('Type')==rel_ns+'/slide':
+                relations.remove(rel)
+        overrides = {}
+        for item in list(content):
+            path = item.get('PartName','').lstrip('/')
+            if path.startswith(('ppt/slides/','ppt/notesSlides/')):
+                overrides[path]=item.get('ContentType')
+                content.remove(item)
         for name in source.namelist():
-            raw=source.read(name)
-            match=re.fullmatch(r'ppt/(slides/slide|notesSlides/notesSlide)([1-6])\.xml',name)
-            if match:
-                n=int(match[2])-1
-                runs=values[n] if match[1]=='slides/slide' else ['Notes',spec['cues'][n],'Sources',spec['id']+' '+spec['source']]
-                pattern=r'(<(?:[A-Za-z0-9_]+:)?t(?: [^>]*)?>)(.*?)(</(?:[A-Za-z0-9_]+:)?t>)'
-                text=raw.decode()
-                need(len(re.findall(pattern,text,re.S))==len(runs),'版型欄位數不符 '+name)
-                items=iter(runs)
-                raw=re.sub(pattern,lambda m:m[1]+escape(next(items))+m[3],text,flags=re.S).encode()
-                need([x.text for x in ET.fromstring(raw).iterfind('.//{*}t')]==runs,'簡報文字不符 '+name)
+            if name in (pres,rels,types) or name.startswith(('ppt/slides/','ppt/notesSlides/')):
+                continue
+            raw = source.read(name)
+            if name=='docProps/app.xml':
+                raw = re.sub(rb'(<ap:(?:Slides|Notes)>)\d+',lambda m:m[1]+str(count).encode(),raw)
             output.writestr(name,raw)
+        for page,strings in enumerate(values,1):
+            rid = f'CourseBindSlide{page}'
+            ET.SubElement(ids,slide_tag,{'id':str(255+page),f'{{{rel_ns}}}id':rid})
+            ET.SubElement(relations,relations[0].tag,Id=rid,Type=rel_ns+'/slide',
+                          Target='/'+files[0].format(page))
+            original = 1 if page==1 else 2
+            for index,pattern in enumerate(files):
+                src, path = pattern.format(original), pattern.format(page)
+                text = source.read(src).decode('utf-8-sig')
+                if index<2:
+                    ET.SubElement(content,content[0].tag.split('}')[0]+'}Override',
+                                  PartName='/'+path,ContentType=overrides[src])
+                    text = re.sub(r'(<p14:creationId val=")\d+',lambda m:m[1]+str(10000+page),text)
+                    text = re.sub(r'(<a16:creationId id="){[^}]+}',
+                                  lambda m:m[1]+'{'+str(uuid5(NAMESPACE_URL,path+m[0])).upper()+'}',text)
+                    text = fill(text, strings if index==0 else
+                                ['Notes',spec['cues'][page-1],'Sources',spec['id']+' '+spec['source']])
+                else:
+                    text = text.replace('/'+files[3-index].format(original),'/'+files[3-index].format(page))
+                output.writestr(path,text)
+        for name,tree in ((pres,presentation),(rels,relations),(types,content)):
+            ET.register_namespace('r',rel_ns)
+            ET.register_namespace('p' if name==pres else '',tree.tag[1:].split('}')[0])
+            output.writestr(name,ET.tostring(tree,encoding='utf-8',xml_declaration=True))

@@ -358,6 +358,10 @@ def check(r,site=False):
             elif rel.parts[0]==MOD and p.suffix=='.md':
                 require(recorded.get(rel.as_posix())==hashlib.sha256(p.read_bytes()).hexdigest(),
                         f'教材來源已變更 / Run sync: {rel}')
+                if rel.name=='Presentation_Outline.md':
+                    module=next(m for m in data['modules'] if m['id']==rel.parent.name)
+                    pub.plan(module,read(actual))
+                    continue
                 headings=lambda x: re.findall(r'^#{1,2} .+',read(x),re.M)
                 require(headings(p)==headings(actual),f'章節不一致 {rel}')
                 for body in re.split(r'^## .+\n',read(actual),flags=re.M)[1:]:

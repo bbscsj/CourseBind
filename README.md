@@ -12,15 +12,16 @@ CourseBind turns one bilingual course file into instructor guides, student handb
 
 ## 2.0 多語課程 · Multilingual courses
 
-[天氣紀錄範例](examples/reading/course.json) 示範三語標題、自訂教學活動、討論講義與分版附件。這門課只有兩題，沒有實驗和簡報。舊版課程仍可使用原本的輸入格式。
+[天氣紀錄範例](examples/reading/course.json) 示範三語標題、自訂教學活動、討論講義與分版附件。這門課沒有實驗，簡報含兩道課堂提問。舊版課程仍可使用原本的輸入格式。
 
-The [weather example](examples/reading/course.json) uses titles in three languages, custom activities, an external reading and separate resources for each edition. It has two questions and no lab or slides. Existing 1.0 inputs still work.
+The [weather example](examples/reading/course.json) uses titles in three languages, custom activities, an external reading and separate resources for each edition. It includes two discussion questions in the slides and skips the lab. Existing 1.0 inputs still work.
 
 完成下方環境設定後，在專案根目錄執行。 / After the setup below, run from the project root.
 
 ```sh
 python coursebind.py create examples/reading/course.json courses/WX
 cd courses/WX
+python coursebind.py slides
 python coursebind.py build
 python coursebind.py verify
 python coursebind.py export student pdf

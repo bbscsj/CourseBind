@@ -46,7 +46,7 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(len(cb.load(self.root/cb.pub.POLICY)['questions']),2)
 
     def test_minimal(self):
-        self.raw['features'].update(handbook=False,instructor_guide=False,quiz=False)
+        self.raw['features'].update(handbook=False,instructor_guide=False,quiz=False,slides=False)
         for key in ('qa','documents'):
             del self.module[key]
         cb.create(self.root,self.raw,self.base)

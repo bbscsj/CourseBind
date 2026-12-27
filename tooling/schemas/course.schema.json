@@ -301,6 +301,9 @@
                 }
               ]
             }
+          },
+          "slide_questions": {
+            "type": "boolean"
           }
         },
         "required": [

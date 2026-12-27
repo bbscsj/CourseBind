@@ -7,7 +7,7 @@ Tested on macOS with Python 3.12.9 in an isolated virtual environment using Mist
 | 檢查 / Check | 結果 / Result |
 |---|---|
 | python coursebind.py baseline | 27 份內附工具及範本符合摘要<br>All 27 bundled tools and templates matched their recorded hashes. |
-| python coursebind.py test | 46 項課程及封裝、1 項瀏覽器整合、25 項轉換器及網站測試通過<br>46 course and packaging tests, one browser integration test and 25 renderer and site tests passed. |
+| python coursebind.py test | 50 項課程及封裝、1 項瀏覽器整合、25 項轉換器及網站測試通過<br>50 course and packaging tests, one browser integration test and 25 renderer and site tests passed. |
 | 合成範例 / OPS sample | 2 份簡報、學員與講師網站均可在本機產生及核對<br>Generated and checked two decks and both site editions locally. |
 
 測試涵蓋跨工作階段接續、課綱不符、手工修改衝突、未列入清單的檔案、答案分版、站內連結、圖表渲染及過期輸出。範例刻意保留核准欄位空白，preflight 應阻止正式發行。
@@ -40,3 +40,7 @@ None of the 127 HTML pages overflowed horizontally at 390 or 1280 pixels. Checke
 以天氣紀錄範例建立獨立課程，驗證兩版網站、PDF、DOCX 和 EPUB。抽查兩版標題與講師解答分離。未測試所有閱讀器或每頁版面。
 
 Built the weather course and verified both websites. Checked titles and answer separation in PDF, DOCX and EPUB for both editions. Reader compatibility and page layout were not exhaustively tested.
+
+WX-101 共 8 頁，最後兩頁的解答放在講師備註。因本機 LibreOffice 缺少中文字型，另用其他渲染器檢視版面。尚未在 PowerPoint 中測試。
+
+WX-101 has eight slides. Answers for the final two questions appear in speaker notes. Local LibreOffice lacked Chinese fonts, so we checked the layout with another renderer. Native PowerPoint testing is pending.

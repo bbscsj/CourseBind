@@ -44,3 +44,9 @@ Read course.json, AUTHORING.md and VALIDATION.md. Edit only requested modules an
 需求檔的 stages 仍填階段數，stage_details 填階段陣列。assemble 將後者寫入課程的 stages。保留 metadata、total_hours、delivery_mode、features、locales、default_locale、course_assets 和模組的 documents、assets、delivery_mix。來源檔與合併後的 JSON 使用同一基準目錄。只製作已啟用的項目，關閉實作時略過實驗審查，關閉測驗時略過題庫步驟。核對每個語言版本和分版附件。
 
 Keep the stage count in request.stages and stage definitions in stage_details. Assembly maps the latter to course.stages. Preserve course settings and module documents, resources and activity hours. Keep source paths relative to the assembled JSON in the draft directory. Skip lab review or quiz banking when disabled. Review each translation and each edition’s attachments.
+
+## 簡報 · Slides
+
+在模組的 `documents.presentation_outline` 指定 Markdown 大綱。用 `##` 開始新節，以 `> ` 標示講師備註。啟用 `slide_questions` 可附加課堂提問。產生器保留現有簡報，重新產生前請先將原檔移到備份目錄。
+
+Set the module’s `documents.presentation_outline` to use a Markdown outline. Start sections with `##` and prefix speaker notes with `> `. Enable `slide_questions` to append discussion questions. The generator preserves existing decks. Move the original to a backup folder before regenerating.

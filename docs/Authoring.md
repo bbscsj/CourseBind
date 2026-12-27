@@ -32,13 +32,17 @@
 
 ## 簡報 / PowerPoint
 
-在課程執行 `python coursebind.py slides`，或選「建立缺少的簡報」。每個模組的 Presentation_Outline.md 有五節，各段以「中文 / English」編寫。工具先做 check，再產生 16:9 封面及五頁雙語教材，加入講者備註，並更新簡報索引。簡報內有 Module cover 與 Bilingual lesson 共用版面。請使用講師版，最後一頁有解答。
+在課程執行 `python coursebind.py slides`，或選 VS Code 的「建立缺少的簡報」。每個模組的 Presentation_Outline.md 至少需要一個 `##` 標題。每節開始新頁，長段落自動分頁。短段落可寫成「中文 / English」，也能用單一語言。每節以 `> ` 開頭的行只進入講師備註。也可以在 documents.presentation_outline 指定外部 Markdown。
 
-Run `python coursebind.py slides` in the course folder or select the Slides task. Each Presentation_Outline.md contains five sections with paragraphs in `中文 / English` format. The tool runs check, generates a 16:9 cover and five bilingual slides with speaker notes, and updates the index. It uses the Module cover and Bilingual lesson layouts. Keep decks in the instructor edition because the last slide includes answers.
+Run `python coursebind.py slides` in a standalone course or select the Slides task. Use at least one `##` heading in Presentation_Outline.md. Each section starts a new slide. Long passages continue on additional slides. Use plain text or separate two languages with ` / `. Lines beginning with `> ` go into speaker notes only. Use documents.presentation_outline for an external Markdown outline.
 
-簡報使用 Python 標準函式庫及內附 templates/Presentation.pptx。調整版型請保留六頁、原文字欄位及備註結構。每個用戶端以該課程 pyproject.toml 建立環境，詳見 Start_Here.html。單檔檢查用 `python coursebind.py pptx 檔案路徑`。
+在模組設定 `"slide_questions": true` 可將已啟用的測驗題目附在最後，答案僅放在對應的講師備註。簡報與備註只提供講師。既有檔案不會被覆寫。重建時請先將原簡報移到課程外備份，再執行 sync、slides、build、verify。
 
-Slides use the Python standard library and templates/Presentation.pptx. Preserve all six slides, text fields and notes structure when modifying the template. Set up each client from the course pyproject.toml as explained in Start_Here.html. Check one deck with `python coursebind.py pptx path/to/file.pptx`.
+Set `"slide_questions": true` on a module to append enabled quiz questions with answers in the corresponding speaker notes. Keep decks instructor-only. Existing files are preserved. To regenerate, move the original deck outside the course as a backup, then run sync, slides, build and verify.
+
+簡報使用 Python 標準函式庫及內附 templates/Presentation.pptx。調整版型請保留第一頁封面與第二頁內容版型的文字欄位及備註結構。每個用戶端以該課程 pyproject.toml 建立環境，詳見 Start_Here.html。單檔檢查用 `python coursebind.py pptx 檔案路徑`。
+
+Slides use the Python standard library and templates/Presentation.pptx. Preserve the first two template slides, text fields and notes structure when modifying the template. Set up each client from the course pyproject.toml as explained in Start_Here.html. Check one deck with `python coursebind.py pptx path/to/file.pptx`.
 
 更新講義後，既有簡報一律保留，請人工核對大綱、講者備註、雙語內容和版面。若需重新產生，先另存這個模組的舊簡報至專案外，再執行 sync、slides、build。現有檢查不會比對投影片與大綱的語意。
 
@@ -91,9 +95,9 @@ Create a new course from existing OPS or GAI inputs. Back up the old course and 
 
 ### 教材與評量 · Materials and assessment
 
-在 features 中設定 handbook、instructor_guide、lab、quiz、slides、capstone。預設全部開啟。關閉 lab 時可省略 exercise、practice、evidence、expected、exception。關閉 quiz 可省略 qa。簡報仍使用五節中英大綱與六頁版型。
+在 features 中設定 handbook、instructor_guide、lab、quiz、slides、capstone。預設全部開啟。關閉 lab 時可省略 exercise、practice、evidence、expected、exception。關閉 quiz 可省略 qa。簡報頁數依大綱及內容長度調整。
 
-All six switches default to true. Disable lab to omit the five practice fields listed above. Disable quiz to omit qa. Slides still require a five-section Chinese and English outline and use a six-slide template.
+All six switches default to true. Disable lab to omit the five practice fields listed above. Disable quiz to omit qa. The outline and content length determine the slide count.
 
 啟用測驗時至少一題。每題可用舊版陣列，或包含 type、question、answer 的物件。題型支援 single_choice、multiple_choice、true_false、short_answer、scenario、practical、essay。選擇題另需至少兩個不同的 options。答案為講師評閱文字，不自動評分。
 

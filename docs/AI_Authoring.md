@@ -43,6 +43,6 @@ python coursebind.py assemble authoring/DQ
 python coursebind.py create authoring/DQ/course.json courses/DQ
 ```
 
-建立後另開 courses/DQ，在該目錄依 AUTHORING.md 維護 course.json。新課程包含兩種入口與共用規範。六頁 PPTX 只補缺檔，既有簡報須自行核對。發布與評分仍須人工核准。
+建立後另開 courses/DQ，在該目錄依 AUTHORING.md 維護 course.json。新課程包含兩種入口與共用規範。PPTX 只補缺檔，既有簡報須自行核對。發布與評分仍須人工核准。
 
-Open courses/DQ separately and maintain course.json using AUTHORING.md. Each course includes both assistant entry points and the shared standard. The slides command creates missing six-slide decks only. Review existing decks manually. Release and scoring require human approval.
+Open courses/DQ separately and maintain course.json using AUTHORING.md. Each course includes both assistant entry points and the shared standard. The slides command creates missing decks only. Review existing decks manually. Release and scoring require human approval.

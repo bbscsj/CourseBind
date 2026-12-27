@@ -71,7 +71,7 @@ def build(output):
             if mid.endswith('01'):
                 rows.append('<h3>'+{1:'01　理解生成與提示設計 · Foundations',2:'02　工作流程與責任 · Applied review'}[m['stage']]+'</h3>')
             deck = out/'instructor'/rel/'Presentation.pptx'
-            cb.require(cb.pptx(deck) == 6, mid)
+            cb.require(cb.pptx(deck) >= 2, mid)
             decks.append((deck, mid+'.pptx'))
             links = [(f'student/{rel}/Student_Handbook.html','手冊','Handbook'),
                      (f'student/{rel}/Lab_Guide.html','實作','Lab'),
