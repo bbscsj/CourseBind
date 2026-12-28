@@ -46,6 +46,15 @@ class ExtensionTests(unittest.TestCase):
         subprocess.run(command, cwd=self.root, check=True)
         self.assertEqual(deck.stat().st_mtime_ns, modified)
         cb.build(self.root)
+        module = cb.validate(self.raw)['modules'][0]
+        index = cb.read(self.root/cb.RES/'Instructor_Guide_Index.md')
+        self.assertIn(module['title_zh'], index)
+        self.assertIn(module['title_en'], index)
+        import html
+        page = next((self.root/'site/instructor').rglob('Instructor_Guide_Index.html'))
+        rendered = html.unescape(cb.read(page))
+        self.assertIn(module['title_zh'], rendered)
+        self.assertIn(module['title_en'], rendered)
         for edition in ['student','instructor']:
             out = self.root/'site'/edition
             self.assertTrue((out/'resources/shared/weather.csv').exists())
