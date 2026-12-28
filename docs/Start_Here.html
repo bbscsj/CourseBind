@@ -19,7 +19,7 @@ p{margin:10px 0}
 li{margin:6px 0}
 pre{background:#103945;color:#e9fcfc;padding:15px;overflow:auto;border-radius:9px;line-height:1.5}
 code{font-size:.92em}
-table{width:100%;border-collapse:collapse;margin:12px 0 18px;background:white}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;background:white}.command-block{margin:12px 0 16px;padding:14px 16px;background:white;border:1px solid #d5e0dc;border-radius:10px}.command-block h3{margin:0 0 9px;color:#176c68;font-size:16px}.command-block pre{margin:0}
 th,td{border:1px solid #d5e0dc;padding:9px 11px;text-align:left;vertical-align:top}
 th{background:#103945;color:white}
 .callout{background:#e8f3ee;border-left:4px solid #16867e;padding:12px 15px;margin:16px 0}
@@ -54,23 +54,25 @@ a{color:#08716b}
 <pre>mkdir coursebind-work
 cd coursebind-work</pre>
 <p>建立並啟用虛擬環境。<span class="en" lang="en">Create and activate a virtual environment.</span></p>
-<table>
-<thead><tr><th>Windows PowerShell</th><th>macOS / Linux</th></tr></thead>
-<tbody><tr>
-<td><pre>py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1</pre></td>
-<td><pre>python3.12 -m venv .venv
-source .venv/bin/activate</pre></td>
-</tr></tbody>
-</table>
+<div class="command-block">
+<h3>Windows PowerShell</h3>
+<pre>py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1</pre>
+</div>
+<div class="command-block">
+<h3>macOS / Linux</h3>
+<pre>python3.12 -m venv .venv
+source .venv/bin/activate</pre>
+</div>
 <p>安裝你剛下載的 wheel。以下假設檔案在 Downloads 資料夾。如果放在其他位置，請改成實際路徑。<span class="en" lang="en">Install the wheel you downloaded. These examples assume it is in Downloads. Change the path if you saved it elsewhere.</span></p>
-<table>
-<thead><tr><th>Windows PowerShell</th><th>macOS / Linux</th></tr></thead>
-<tbody><tr>
-<td><pre>python -m pip install "$HOME\Downloads\coursebind-2.0.1-py3-none-any.whl"</pre></td>
-<td><pre>python -m pip install ~/Downloads/coursebind-2.0.1-py3-none-any.whl</pre></td>
-</tr></tbody>
-</table>
+<div class="command-block">
+<h3>Windows PowerShell</h3>
+<pre>python -m pip install "$HOME\Downloads\coursebind-2.0.1-py3-none-any.whl"</pre>
+</div>
+<div class="command-block">
+<h3>macOS / Linux</h3>
+<pre>python -m pip install ~/Downloads/coursebind-2.0.1-py3-none-any.whl</pre>
+</div>
 <p>確認指令可用。版本應顯示 2.0.1。<span class="en" lang="en">Confirm the command is available. The version should be 2.0.1.</span></p>
 <pre>coursebind --version
 coursebind --help</pre>
