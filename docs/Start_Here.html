@@ -74,6 +74,14 @@ source .venv/bin/activate</pre></td>
 <pre>coursebind --version
 coursebind --help</pre>
 <div class="callout"><strong>如果找不到 coursebind</strong>，確認虛擬環境已啟用，並在同一個環境重新安裝 wheel。<span class="en" lang="en"><strong>If coursebind is not found</strong>, activate the virtual environment and install the wheel into that same environment.</span></div>
+<p>只有課程含 Mermaid 圖表時才需要安裝 Chromium。請在虛擬環境啟用後執行一次。<span class="en" lang="en">Install Chromium once, after activating the virtual environment, only if the course contains Mermaid diagrams.</span></p>
+<pre>python -m playwright install chromium</pre>
+<details>
+<summary>我下載的是原始碼包 / I downloaded the source package</summary>
+<p>先解壓縮，再切換到含有 <code>pyproject.toml</code> 的資料夾。完成第 1 步的虛擬環境啟用後，在該資料夾執行以下命令。<span class="en" lang="en">Extract the archive and move into the folder containing <code>pyproject.toml</code>. After activating the virtual environment from Step 1, run this command there.</span></p>
+<pre>python -m pip install .</pre>
+<p>安裝成功後，回到你建立的工作資料夾，繼續第 2 步。<span class="en" lang="en">After installation, return to your work folder and continue with Step 2.</span></p>
+</details>
 
 <h2>第 2 步　建立第一門課 <span class="en" lang="en">Step 2 · Create your first course</span></h2>
 <p>在工作資料夾執行下列指令。<code>create</code> 會用內附入門範例建立新課程資料夾。目的地必須尚未存在。<span class="en" lang="en">Run this from your work folder. <code>create</code> uses the bundled starter course and creates a new course folder. The destination must not already exist.</span></p>
@@ -86,6 +94,9 @@ cd MyFirstCourse</pre>
 <li><code>cd MyFirstCourse</code> 切換到課程資料夾。之後的課程維護命令都在這裡執行。<span class="en" lang="en"><code>cd MyFirstCourse</code> enters the course folder. Run the following maintenance commands here.</span></li>
 </ul>
 <div class="callout">若看到「目標已存在」，請改用另一個資料夾名稱。CourseBind 不會覆蓋既有課程。<span class="en" lang="en">If you see “destination already exists,” choose another folder name. CourseBind does not overwrite an existing course.</span></div>
+<p>要使用自己的課程 JSON 時，先把 JSON 檔放在目前工作資料夾，再用檔案路徑取代下方的範例。<span class="en" lang="en">To start from your own course JSON, place it in the current work folder and replace the sample path below.</span></p>
+<pre>coursebind create my-course.json MyFirstCourse</pre>
+<p>建立完成後，一樣執行 <code>cd MyFirstCourse</code>，繼續後續步驟。<span class="en" lang="en">After creation, run <code>cd MyFirstCourse</code> and continue with the remaining steps.</span></p>
 
 <h2>第 3 步　檢查並產生教材 <span class="en" lang="en">Step 3 · Check and generate materials</span></h2>
 <p>現在你位於 <code>MyFirstCourse</code>。依序執行以下命令。<span class="en" lang="en">You should now be inside <code>MyFirstCourse</code>. Run these commands in order.</span></p>
