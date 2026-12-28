@@ -84,6 +84,28 @@ coursebind --help</pre>
 <p>安裝成功後，回到你建立的工作資料夾，繼續第 2 步。<span class="en" lang="en">After installation, return to your work folder and continue with Step 2.</span></p>
 </details>
 
+<h2>選擇編寫方式 <span class="en" lang="en">Choose how to author the course</span></h2>
+<p>如果你想先用範例熟悉工具，繼續第 2 步的手動路徑。若希望 AI 從主題協助規劃並生成講義，請使用以下 AI 路徑。<span class="en" lang="en">Continue to Step 2 to learn with the starter course. To have AI plan a course from a topic and draft its materials, follow the AI path below.</span></p>
+<details>
+<summary>從主題開始建立新課程 / Start a new course from a topic</summary>
+<ol>
+<li>使用 CourseBind 原始碼包或原始碼工作區，並在 VS Code 或 Codex 開啟含有 <code>coursebind.py</code> 的專案根目錄。這個工作區包含 AI 編寫流程和提示檔。只安裝 wheel 時，請先用 <code>coursebind create MyFirstCourse</code> 建立獨立課程，然後依下一個區塊讓 AI 協助修改該課程。<span class="en" lang="en">Use the CourseBind source package or source workspace. Open the project root containing <code>coursebind.py</code> in VS Code or Codex. It includes the AI workflow and prompts. If you installed only the wheel, first create a standalone course with <code>coursebind create MyFirstCourse</code>, then use the next section to ask AI to revise that course.</span></li>
+<li>在 Copilot Chat 輸入 <code>/coursebind</code>，或在 Codex 輸入 <code>$coursebind</code>。先要求規劃，不要一開始就生成整套教材。<span class="en" lang="en">Enter <code>/coursebind</code> in Copilot Chat or <code>$coursebind</code> in Codex. Ask for planning first instead of generating the full course immediately.</span></li>
+<li>提供主題、學員、學習目標、預計規模、語言、實作限制及可使用的來源。AI 會在 <code>authoring/&lt;課程代號&gt;/</code> 建立需求與課綱草案。<span class="en" lang="en">Provide the topic, audience, learning goals, scope, languages, practice constraints and approved sources. AI drafts the request and curriculum under <code>authoring/&lt;course-code&gt;/</code>.</span></li>
+<li>先檢查需求、課綱、假設及待確認項目。確認課綱後，再請 AI 依模組逐一生成講義內容。可用 <code>coursebind progress authoring/課程代號</code> 查看目前缺項和驗證結果。<span class="en" lang="en">Review the request, curriculum, assumptions and open items. After approving the plan, ask AI to draft materials module by module. Run <code>coursebind progress authoring/COURSE_CODE</code> to see gaps and validation results.</span></li>
+<li>完成內容審查後，在專案根目錄合併並建立獨立課程。把下方的 <code>COURSE_CODE</code> 換成實際課程代號。<span class="en" lang="en">After reviewing the content, assemble and create the standalone course from the project root. Replace <code>COURSE_CODE</code> with your actual course code.</span></li>
+</ol>
+<pre>coursebind assemble authoring/COURSE_CODE
+coursebind create authoring/COURSE_CODE/course.json courses/COURSE_CODE
+cd courses/COURSE_CODE</pre>
+<p>進入新課程後，接著執行第 3 步的 <code>check</code>、<code>export pptx</code>、<code>build</code> 和 <code>verify</code>。<span class="en" lang="en">Inside the new course folder, continue with Step 3 and run <code>check</code>, <code>export pptx</code>, <code>build</code> and <code>verify</code>.</span></p>
+</details>
+<details>
+<summary>用 AI 修改既有課程 / Use AI to revise an existing course</summary>
+<p>在 VS Code 或 Codex 開啟課程資料夾，確認其中有 <code>defaults/</code> 和 <code>course.json</code>。輸入 <code>/coursebind</code> 或 <code>$coursebind</code>，明確指定要修改的模組和目標。AI 會依既有課程維護流程工作，不會重新建立課程。完成後執行 <code>sync</code>、<code>check</code>、<code>export pptx</code>、<code>build</code> 和 <code>verify</code>。<span class="en" lang="en">Open the course folder in VS Code or Codex and confirm it contains <code>defaults/</code> and <code>course.json</code>. Enter <code>/coursebind</code> or <code>$coursebind</code> and specify the module and requested change. AI follows the existing-course maintenance workflow. It does not recreate the course. Afterward run <code>sync</code>, <code>check</code>, <code>export pptx</code>, <code>build</code> and <code>verify</code>.</span></p>
+</details>
+<div class="callout"><strong>先規劃、再生成、最後審查。</strong> AI 產生的是課程草案，不能代替來源查證、內容審核或正式核准。請勿向 AI 提供未獲准分享的客戶資料、個人資料或公司機密。<span class="en" lang="en"><strong>Plan first, generate second, review last.</strong> AI produces drafts and does not replace source verification, content review or formal approval. Do not submit customer data, personal data or company-confidential information unless sharing has been authorized.</span></div>
+
 <h2>第 2 步　建立第一門課 <span class="en" lang="en">Step 2 · Create your first course</span></h2>
 <p>在工作資料夾執行下列指令。<code>create</code> 會用內附入門範例建立新課程資料夾。目的地必須尚未存在。<span class="en" lang="en">Run this from your work folder. <code>create</code> uses the bundled starter course and creates a new course folder. The destination must not already exist.</span></p>
 <pre>coursebind baseline
