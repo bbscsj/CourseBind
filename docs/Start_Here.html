@@ -1,16 +1,156 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CourseBind · 快速入門 / Quick start</title>
-<style>body{margin:0;background:#f7f6f1;color:#142f38;font:17px/1.7 system-ui}main{max-width:780px;margin:auto;padding:6vw 5vw}header{border-bottom:3px solid #14817c}small{color:#146662;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(28px,6vw,48px);line-height:1.25;margin:.4em 0}h2{font-size:22px;margin-top:1.6em}pre{background:#103945;color:#e9fcfc;padding:1em;overflow:auto;border-radius:9px}code,pre{font-size:15px}strong{color:#126360}h1 span{display:block;font-size:.58em;margin-top:10px;color:#146958}h2 span{font-size:.75em;color:#146958;font-weight:500}.translation{display:block;color:#415e64;margin-top:.4em;font-size:16px}p{overflow-wrap:anywhere}</style>
-<main><header><small>COURSEBIND　／　QUICK START</small><h1>建立第一門雙語課程 <span lang="en">Build your first bilingual course</span></h1><p>從合成範例開始，確認學員和講師各自能看到的內容。<span class="translation" lang="en">Use the synthetic example to see which materials students and instructors can access.</span></p></header>
-<h2>01　準備環境 <span lang="en">Set up Python</span></h2><p>請在含 coursebind.py 的資料夾使用 Python 3.12 以上的虛擬環境，執行 <code>python -m pip install .</code>。有 Mermaid 圖表時再執行 <code>python -m playwright install chromium</code>。<span class="translation" lang="en">In the folder containing coursebind.py, activate a Python 3.12+ virtual environment and run <code>python -m pip install .</code>. For Mermaid diagrams, also run <code>python -m playwright install chromium</code>.</span></p>
-<h2>02　選擇起點 <span lang="en">Choose a starting point</span></h2><p><strong>新建課程</strong>　在開發工作區執行下方指令。也能在 Copilot 用 /coursebind，或在 Codex 用 $coursebind 後接主題和學員需求。<span class="translation" lang="en"><strong>New course</strong>　Run the commands below in the project workspace. Alternatively, enter /coursebind in Copilot or $coursebind in Codex followed by your topic and audience needs.</span></p>
-<pre>python coursebind.py baseline
-python coursebind.py create examples/OPS.json courses/OPS
-cd courses/OPS</pre>
-<p><strong>已有課程</strong>　若資料夾裡已有 defaults/ 和 AUTHORING.md，跳過新建步驟，從該課程的 course.json 繼續修改。<span class="translation" lang="en"><strong>Existing course</strong>　If the folder contains defaults/ and AUTHORING.md, skip creation and continue editing its course.json.</span></p>
-<h2>03　產出教材 <span lang="en">Generate materials</span></h2><pre>python coursebind.py sync
-python coursebind.py check
-python coursebind.py slides
-python coursebind.py build
-python coursebind.py verify</pre>
-<h2>04　核對兩種版本 <span lang="en">Check both editions</span></h2><p>開啟 site/student/index.html 檢查題目和附件，從 site/instructor/index.html 核對講師指南、簡報和解答。請分開保存兩個版本。<span class="translation" lang="en">Open site/student/index.html to check questions and attachments. Review instructor guides, slides and keys in site/instructor/index.html. Keep the two editions separate.</span></p>
-<p>執行 <code>python coursebind.py preflight</code> 檢查待補事項。OPS 範例尚未核定時數、評量與課程政策，會停在此步驟。所有指令都在本機執行，不會發布課程。<span class="translation" lang="en">Run <code>python coursebind.py preflight</code> to list outstanding items. The OPS sample stops here because hours, assessments and course policies await approval. These commands run locally and never publish the course.</span></p></main></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CourseBind · 新手逐步入門 / Step-by-step quick start</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#f5f6f2;color:#18353d;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:32px 22px 64px}
+header{border-bottom:3px solid #14817c;padding-bottom:20px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:.35em 0}
+h2{font-size:23px;margin:34px 0 10px}
+h3{font-size:18px;margin:22px 0 6px}
+small,.en{color:#176c68}
+small{font-weight:700;letter-spacing:2px}
+.en{display:block;margin-top:5px;font-size:.94em}
+p{margin:10px 0}
+li{margin:6px 0}
+pre{background:#103945;color:#e9fcfc;padding:15px;overflow:auto;border-radius:9px;line-height:1.5}
+code{font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;background:white}
+th,td{border:1px solid #d5e0dc;padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#103945;color:white}
+.callout{background:#e8f3ee;border-left:4px solid #16867e;padding:12px 15px;margin:16px 0}
+.step{background:white;border:1px solid #d5e0dc;border-radius:10px;padding:14px 17px;margin:14px 0}
+.step h3{margin-top:0}
+summary{cursor:pointer;font-weight:700}
+a{color:#08716b}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>COURSEBIND / 新手操作指南</small>
+<h1>從下載到第一個課程網站<span class="en" lang="en">From download to your first course website</span></h1>
+<p>照順序完成每一步。你會建立一門本機草案，並打開學員版與講師版網站。這些步驟不會把課程發布到網路。<span class="en" lang="en">Follow each step to create a local course draft and open both the student and instructor websites. These steps do not publish your course online.</span></p>
+</header>
+
+<h2>開始前先選對下載檔 <span class="en" lang="en">Choose the right download</span></h2>
+<table>
+<thead><tr><th>下載檔 / File</th><th>適合用途 / Use</th></tr></thead>
+<tbody>
+<tr><td><code>coursebind-2.0.1-py3-none-any.whl</code></td><td>安裝 CourseBind 指令工具，建立或維護自己的課程。<span class="en">Install the CourseBind CLI to create or maintain courses.</span></td></tr>
+<tr><td><code>coursebind-2.0.1.tar.gz</code></td><td>原始碼包，適合需要檢視或修改工具程式的人。<span class="en">Source package for inspecting or modifying CourseBind.</span></td></tr>
+<tr><td><code>CourseBind-Demo.zip</code></td><td>只想看示範成果時使用。解壓後開啟其中的 <code>index.html</code>。<span class="en">For viewing the demo only. Extract it and open its <code>index.html</code>.</span></td></tr>
+</tbody>
+</table>
+<p>先到 <a href="https://github.com/bbscsj/CourseBind/releases/latest">CourseBind 最新 Release</a> 下載 <code>coursebind-2.0.1-py3-none-any.whl</code>。解壓縮後要先安裝 wheel，不能直接雙擊執行。<span class="en" lang="en">Open the <a href="https://github.com/bbscsj/CourseBind/releases/latest">latest CourseBind Release</a> and download <code>coursebind-2.0.1-py3-none-any.whl</code>. Install the wheel after downloading. Do not double-click it.</span></p>
+<p>以下以 Windows PowerShell 和 macOS/Linux 為例。若使用其他終端機，請使用對應的虛擬環境啟用指令。<span class="en" lang="en">The examples below use Windows PowerShell and macOS/Linux. Use the matching virtual-environment activation command in another terminal.</span></p>
+
+<h2>第 1 步　準備 Python 環境 <span class="en" lang="en">Step 1 · Set up Python</span></h2>
+<p>需要 Python 3.12 或更新版本。先建立一個工作資料夾並進入該資料夾。<span class="en" lang="en">Use Python 3.12 or later. Create a work folder and move into it.</span></p>
+<pre>mkdir coursebind-work
+cd coursebind-work</pre>
+<p>建立並啟用虛擬環境。<span class="en" lang="en">Create and activate a virtual environment.</span></p>
+<table>
+<thead><tr><th>Windows PowerShell</th><th>macOS / Linux</th></tr></thead>
+<tbody><tr>
+<td><pre>py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1</pre></td>
+<td><pre>python3.12 -m venv .venv
+source .venv/bin/activate</pre></td>
+</tr></tbody>
+</table>
+<p>安裝你剛下載的 wheel。以下假設檔案在 Downloads 資料夾。如果放在其他位置，請改成實際路徑。<span class="en" lang="en">Install the wheel you downloaded. These examples assume it is in Downloads. Change the path if you saved it elsewhere.</span></p>
+<table>
+<thead><tr><th>Windows PowerShell</th><th>macOS / Linux</th></tr></thead>
+<tbody><tr>
+<td><pre>python -m pip install "$HOME\Downloads\coursebind-2.0.1-py3-none-any.whl"</pre></td>
+<td><pre>python -m pip install ~/Downloads/coursebind-2.0.1-py3-none-any.whl</pre></td>
+</tr></tbody>
+</table>
+<p>確認指令可用。版本應顯示 2.0.1。<span class="en" lang="en">Confirm the command is available. The version should be 2.0.1.</span></p>
+<pre>coursebind --version
+coursebind --help</pre>
+<div class="callout"><strong>如果找不到 coursebind</strong>，確認虛擬環境已啟用，並在同一個環境重新安裝 wheel。<span class="en" lang="en"><strong>If coursebind is not found</strong>, activate the virtual environment and install the wheel into that same environment.</span></div>
+<p>只有課程含 Mermaid 圖表時才需要安裝 Chromium。請在虛擬環境啟用後執行一次。<span class="en" lang="en">Install Chromium once, after activating the virtual environment, only if the course contains Mermaid diagrams.</span></p>
+<pre>python -m playwright install chromium</pre>
+<details>
+<summary>我下載的是原始碼包 / I downloaded the source package</summary>
+<p>先解壓縮，再切換到含有 <code>pyproject.toml</code> 的資料夾。完成第 1 步的虛擬環境啟用後，在該資料夾執行以下命令。<span class="en" lang="en">Extract the archive and move into the folder containing <code>pyproject.toml</code>. After activating the virtual environment from Step 1, run this command there.</span></p>
+<pre>python -m pip install .</pre>
+<p>安裝成功後，回到你建立的工作資料夾，繼續第 2 步。<span class="en" lang="en">After installation, return to your work folder and continue with Step 2.</span></p>
+</details>
+
+<h2>第 2 步　建立第一門課 <span class="en" lang="en">Step 2 · Create your first course</span></h2>
+<p>在工作資料夾執行下列指令。<code>create</code> 會用內附入門範例建立新課程資料夾。目的地必須尚未存在。<span class="en" lang="en">Run this from your work folder. <code>create</code> uses the bundled starter course and creates a new course folder. The destination must not already exist.</span></p>
+<pre>coursebind baseline
+coursebind create MyFirstCourse
+cd MyFirstCourse</pre>
+<ul>
+<li><code>baseline</code> 檢查 CourseBind 內附的範本和執行資源。<span class="en" lang="en"><code>baseline</code> checks the bundled templates and runtime files.</span></li>
+<li><code>create MyFirstCourse</code> 建立課程資料夾、<code>course.json</code>、教材範本及維護指引。<span class="en" lang="en"><code>create MyFirstCourse</code> creates the course folder, <code>course.json</code>, material templates and maintenance guidance.</span></li>
+<li><code>cd MyFirstCourse</code> 切換到課程資料夾。之後的課程維護命令都在這裡執行。<span class="en" lang="en"><code>cd MyFirstCourse</code> enters the course folder. Run the following maintenance commands here.</span></li>
+</ul>
+<div class="callout">若看到「目標已存在」，請改用另一個資料夾名稱。CourseBind 不會覆蓋既有課程。<span class="en" lang="en">If you see “destination already exists,” choose another folder name. CourseBind does not overwrite an existing course.</span></div>
+<p>要使用自己的課程 JSON 時，先把 JSON 檔放在目前工作資料夾，再用檔案路徑取代下方的範例。<span class="en" lang="en">To start from your own course JSON, place it in the current work folder and replace the sample path below.</span></p>
+<pre>coursebind create my-course.json MyFirstCourse</pre>
+<p>建立完成後，一樣執行 <code>cd MyFirstCourse</code>，繼續後續步驟。<span class="en" lang="en">After creation, run <code>cd MyFirstCourse</code> and continue with the remaining steps.</span></p>
+
+<h2>第 3 步　檢查並產生教材 <span class="en" lang="en">Step 3 · Check and generate materials</span></h2>
+<p>現在你位於 <code>MyFirstCourse</code>。依序執行以下命令。<span class="en" lang="en">You should now be inside <code>MyFirstCourse</code>. Run these commands in order.</span></p>
+<pre>coursebind check
+coursebind export pptx
+coursebind build
+coursebind verify</pre>
+<table>
+<thead><tr><th>指令 / Command</th><th>用途與結果 / Purpose and result</th></tr></thead>
+<tbody>
+<tr><td><code>check</code></td><td>檢查課程資料、必要教材、索引與內容一致性。通過表示結構檢查完成，內容正確性仍需人工審閱。<span class="en">Checks course data, required materials, indexes and consistency. Passing means structural checks passed. Review the content manually.</span></td></tr>
+<tr><td><code>export pptx</code></td><td>只建立缺少的模組簡報，保留已存在的簡報。<span class="en">Creates missing module decks and preserves existing decks.</span></td></tr>
+<tr><td><code>build</code></td><td>產生學員版與講師版離線網站。<span class="en">Builds the offline student and instructor websites.</span></td></tr>
+<tr><td><code>verify</code></td><td>再次檢查建置結果、頁面連結與兩個版本的檔案分隔。<span class="en">Checks the built pages, links and separation between editions.</span></td></tr>
+</tbody>
+</table>
+<p>建置完成後，開啟以下檔案。<span class="en" lang="en">After the build completes, open these files.</span></p>
+<pre>site/student/index.html
+site/instructor/index.html</pre>
+<p>學員版提供學習內容、練習和題目。講師版包含講師指南、簡報與解答。不要把整個課程資料夾交給學員。<span class="en" lang="en">The student edition contains learning materials, exercises and questions. The instructor edition includes guides, slides and answer keys. Do not give students the full course folder.</span></p>
+
+<h2>第 4 步　修改課程後重新整理 <span class="en" lang="en">Step 4 · Rebuild after editing</span></h2>
+<p>用文字編輯器開啟 <code>course.json</code>，修改課程名稱、目標或模組內容並儲存。它是課程資料的主要來源。<span class="en" lang="en">Open <code>course.json</code> in a text editor. Edit the course name, goals or module content and save. This is the primary course data source.</span></p>
+<pre>coursebind sync
+coursebind check
+coursebind export pptx
+coursebind build
+coursebind verify</pre>
+<p><code>sync</code> 會用新的 <code>course.json</code> 更新生成教材和索引。若你手動改過生成檔，sync 可能因內容衝突而停止。先閱讀課程內的 <code>AUTHORING.md</code>，比較差異後再處理，不要直接刪除人工內容。<span class="en" lang="en"><code>sync</code> updates generated materials and indexes from <code>course.json</code>. It may stop when a generated file has manual edits. Read the course's <code>AUTHORING.md</code>, compare the changes and resolve them without discarding manual work.</span></p>
+
+<h2>第 5 步　了解待核准項目 <span class="en" lang="en">Step 5 · Review pending items</span></h2>
+<p>執行 <code>coursebind preflight</code> 查看課程進入正式發行前的阻塞項目。入門範例的時數與評量尚未核准，因此可能回報待處理並以非零狀態結束。這是核准檢查結果，不代表前面的網站建置失敗。<span class="en" lang="en">Run <code>coursebind preflight</code> to review blockers before formal release. The starter course has unapproved hours and assessments, so it may report pending items and exit with a non-zero status. This is an approval check, not a failed website build.</span></p>
+
+<details>
+<summary>進階命令用途 / More command purposes</summary>
+<table>
+<thead><tr><th>指令 / Command</th><th>用途 / Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>preview file.md</code></td><td>預覽單一 Markdown 文件，輸出到課程的 <code>site/preview</code>。<span class="en">Previews one Markdown file under <code>site/preview</code>.</span></td></tr>
+<tr><td><code>policy</code></td><td>建立待審核的評量政策草案，不會自行核准。<span class="en">Creates an assessment policy proposal. It does not approve it.</span></td></tr>
+<tr><td><code>banks</code></td><td>依已核准政策匯出題庫和學員題目。<span class="en">Exports question banks and student questions using an approved policy.</span></td></tr>
+<tr><td><code>progress draft-folder</code></td><td>檢查編寫工作區內的課程規劃與模組撰寫進度。<span class="en">Checks planning and module-writing progress in an authoring workspace.</span></td></tr>
+<tr><td><code>assemble draft-folder</code></td><td>把完整模組草稿合併成課程 JSON 草案。<span class="en">Combines completed module drafts into a course JSON draft.</span></td></tr>
+<tr><td><code>pptx file.pptx</code></td><td>檢查單一 PowerPoint 檔案格式與投影片備註。<span class="en">Checks one PowerPoint file's format and speaker notes.</span></td></tr>
+<tr><td><code>test</code></td><td>執行 CourseBind 測試套件，只適用於原始碼工作區。<span class="en">Runs the CourseBind test suite from a source checkout.</span></td></tr>
+</tbody>
+</table>
+<p><code>slides</code> 是產生缺少簡報的相容指令，和 <code>export pptx</code> 用途相同。<span class="en" lang="en"><code>slides</code> is a compatible alias for generating missing decks, like <code>export pptx</code>.</span></p>
+</details>
+
+<div class="callout"><strong>整個流程都在本機執行。</strong> CourseBind 不會因為執行 <code>build</code> 或 <code>preflight</code> 而上傳或發布課程。正式對外發行前，仍需完成內容審閱、核准和檔案分版檢查。<span class="en" lang="en"><strong>The workflow runs locally.</strong> CourseBind does not upload or publish a course when you run <code>build</code> or <code>preflight</code>. Complete content review, approval and edition checks before any external distribution.</span></div>
+
+<p><a href="Authoring.md">欄位與維護說明 / Field guide</a> · <a href="CourseBind_Standard.md">課程規格 / Course standard</a> · <a href="https://github.com/bbscsj/CourseBind/releases/latest">下載最新版本 / Latest release</a></p>
+</main>
+</body>
+</html>
