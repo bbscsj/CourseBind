@@ -158,7 +158,7 @@ def render(root,data,course):
                 row[key]=module[key]
     write(PM+'/curriculum.json',curriculum)
     indexes={
-      RES+'/Instructor_Guide_Index.md':'模組 / Module|時數配置 / Delivery mix|合計 / Total',
+      RES+'/Instructor_Guide_Index.md':'模組 / Module|課程名稱 / Module title|時數配置 / Delivery mix|合計 / Total',
       RES+'/Student_Handbook_Index.md':'ID|Course / 課程|時數 / Hours|手冊 / Handbook',
       RES+'/Presentation_Index.md':'模組 / Module|中文 / Chinese|英文 / English|時數 / Hours|頁數 / Slides|簡報 / Presentation',
       RES+'/Lab_Guide_Index.md':'模組 / Module|方式 / Mode|指南 / Guide',
@@ -201,7 +201,7 @@ def render(root,data,course):
             if ext.enabled(data,'lab'):
                 write(f'{KIT}/Module_Rubrics/{i}.md',f"# {i} · Rubric / 評鑑提案\n\n{m['evidence']}\n\n{m['expected']}\n\n缺證據時請補交再複評。 / Resubmit incomplete evidence for review.\n\n{PENDING}")
             b='../'+d
-            rows=[f'[{i}]({b}/Instructor_Guide.md)|'+ext.mix(m)+'|'+str(h),f'{i}|{name}|{h}|[閱讀 / Read]({b}/Student_Handbook.md)',
+            rows=[f'[{i}]({b}/Instructor_Guide.md)|{m[\'title_zh\']} / {m[\'title_en\']}|'+ext.mix(m)+'|'+str(h),f'{i}|{name}|{h}|[閱讀 / Read]({b}/Student_Handbook.md)',
                 f"{i}|{m['title_zh']}|{m['title_en']}|{h}|待製作 / Not built|[大綱 / Outline]({b}/Presentation_Outline.md)",
                 f'{i}|桌面推演 / Tabletop|[指南 / Guide]({b}/Lab_Guide.md)',f'{i}|[題目 / Questions](Question_Bank/{i}.md)|[答案 / Key](Answer_Keys/{i}.md)',f'{i}|[評分規準 / Rubric](Module_Rubrics/{i}.md)',f'{i}|{name}|{h}']
             for p,row in zip(indexes,rows):
