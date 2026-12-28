@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/bbscsj/CourseBind/actions/workflows/ci.yml/badge.svg)](https://github.com/bbscsj/CourseBind/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/bbscsj/CourseBind)](https://github.com/bbscsj/CourseBind/releases) [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v2.0.1 · [MIT](LICENSE)
+**AI 輔助課程編寫與發布工具 / AI-Assisted Course Authoring & Publishing Toolkit** · v2.0.2 · [MIT](LICENSE)
 
 一份來源，多種教材。 / One source. Multiple learning resources.
 
@@ -16,9 +16,9 @@ CourseBind turns one bilingual course file into instructor guides, student handb
 
 ## 安裝命令列工具 · Install the CLI
 
-在 Python 3.12 以上的虛擬環境中，從原始碼根目錄執行 `python -m pip install .`，或用 `python -m pip install /path/to/coursebind-2.0.0-py3-none-any.whl` 安裝本機 wheel。安裝後可在任意可寫入的資料夾執行下列指令。
+在 Python 3.12 以上的虛擬環境中，從原始碼根目錄執行 `python -m pip install .`，或用 `python -m pip install /path/to/coursebind-2.0.2-py3-none-any.whl` 安裝本機 wheel。安裝後可在任意可寫入的資料夾執行下列指令。
 
-In a Python 3.12+ virtual environment, run `python -m pip install .` from the source root or install a local wheel with `python -m pip install /path/to/coursebind-2.0.0-py3-none-any.whl`. Run the following in any writable directory.
+In a Python 3.12+ virtual environment, run `python -m pip install .` from the source root or install a local wheel with `python -m pip install /path/to/coursebind-2.0.2-py3-none-any.whl`. Run the following in any writable directory.
 
 ```sh
 coursebind baseline
