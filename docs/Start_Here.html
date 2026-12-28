@@ -95,6 +95,14 @@ coursebind --help</pre>
 <li>先檢查需求、課綱、假設及待確認項目。確認課綱後，再請 AI 依模組逐一生成講義內容。可用 <code>coursebind progress authoring/課程代號</code> 查看目前缺項和驗證結果。<span class="en" lang="en">Review the request, curriculum, assumptions and open items. After approving the plan, ask AI to draft materials module by module. Run <code>coursebind progress authoring/COURSE_CODE</code> to see gaps and validation results.</span></li>
 <li>完成內容審查後，在專案根目錄合併並建立獨立課程。把下方的 <code>COURSE_CODE</code> 換成實際課程代號。<span class="en" lang="en">After reviewing the content, assemble and create the standalone course from the project root. Replace <code>COURSE_CODE</code> with your actual course code.</span></li>
 </ol>
+<p>你可以用以下格式提供簡報需求，先要求規劃，確認課綱後再開始生成模組。<span class="en" lang="en">Use a brief like this to start. Ask for a plan first, then request module generation after reviewing the curriculum.</span></p>
+<pre>主題：&lt;課程主題&gt;
+學員：&lt;學員角色與程度&gt;
+結訓能力：&lt;學員完成課程後能做什麼&gt;
+規模：&lt;階段數、模組數，未核准時數請保持 Pending&gt;
+語言：繁體中文與英文
+限制：&lt;可用環境、實作限制、可引用資料&gt;
+請先只建立需求與課綱草案，列出假設和待確認事項，不要立即生成全部教材。</pre>
 <pre>coursebind assemble authoring/COURSE_CODE
 coursebind create authoring/COURSE_CODE/course.json courses/COURSE_CODE
 cd courses/COURSE_CODE</pre>
