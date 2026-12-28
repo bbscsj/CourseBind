@@ -158,7 +158,7 @@ coursebind check
 coursebind export pptx
 coursebind build
 coursebind verify</pre>
-<p><code>sync</code> 會用新的 <code>course.json</code> 更新生成教材和索引。若你手動改過生成檔，sync 可能因內容衝突而停止。先閱讀課程內的 <code>AUTHORING.md</code>，比較差異後再處理，不要直接刪除人工內容。<span class="en" lang="en"><code>sync</code> updates generated materials and indexes from <code>course.json</code>. It may stop when a generated file has manual edits. Read the course's <code>AUTHORING.md</code>, compare the changes and resolve them without discarding manual work.</span></p>
+<p><code>sync</code> 會用新的 <code>course.json</code> 更新生成教材和索引。若你手動改過生成檔，sync 可能因內容衝突而停止。先閱讀<a href="Authoring.html#maintenance">作者指南的維護章節</a>，比較差異後再處理，不要直接刪除人工內容。<span class="en" lang="en"><code>sync</code> updates generated materials and indexes from <code>course.json</code>. It may stop when a generated file has manual edits. See <a href="Authoring.html#maintenance">the maintenance guide</a>, then compare the changes without discarding manual work.</span></p>
 
 <h2>第 5 步　了解待核准項目 <span class="en" lang="en">Step 5 · Review pending items</span></h2>
 <p>執行 <code>coursebind preflight</code> 查看課程進入正式發行前的阻塞項目。入門範例的時數與評量尚未核准，因此可能回報待處理並以非零狀態結束。這是核准檢查結果，不代表前面的網站建置失敗。<span class="en" lang="en">Run <code>coursebind preflight</code> to review blockers before formal release. The starter course has unapproved hours and assessments, so it may report pending items and exit with a non-zero status. This is an approval check, not a failed website build.</span></p>
@@ -182,7 +182,7 @@ coursebind verify</pre>
 
 <div class="callout"><strong>整個流程都在本機執行。</strong> CourseBind 不會因為執行 <code>build</code> 或 <code>preflight</code> 而上傳或發布課程。正式對外發行前，仍需完成內容審閱、核准和檔案分版檢查。<span class="en" lang="en"><strong>The workflow runs locally.</strong> CourseBind does not upload or publish a course when you run <code>build</code> or <code>preflight</code>. Complete content review, approval and edition checks before any external distribution.</span></div>
 
-<p><a href="Authoring.md">欄位與維護說明 / Field guide</a> · <a href="CourseBind_Standard.md">課程規格 / Course standard</a> · <a href="https://github.com/bbscsj/CourseBind/releases/latest">下載最新版本 / Latest release</a></p>
+<p><a href="Authoring.html">作者指南：新增、維護與自訂教材 / Authoring guide</a> · <a href="CourseBind_Standard.md">課程規格 / Course standard</a> · <a href="https://github.com/bbscsj/CourseBind/releases/latest">下載最新版本 / Latest release</a></p>
 </main>
 </body>
 </html>

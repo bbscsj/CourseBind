@@ -298,7 +298,8 @@ def create(dest,data,base=None):
                 put(r/directory/name, read(ROOT/directory/name))
         for filename in ('tooling/extensions.py','tooling/publishing.py','tooling/authoring_tools.py','tooling/schemas/course_request.schema.json','NOTICE.md','LICENSE'):
             put(r/filename,read(ROOT/filename))
-        put(r/'Start_Here.html',read(ROOT/'docs/Start_Here.html'))
+        put(r/'Start_Here.html',read(ROOT/'docs/Start_Here.html').replace('href="CourseBind_Standard.md"', 'href="docs/CourseBind_Standard.md"'))
+        put(r/'Authoring.html',read(ROOT/'docs/Authoring.html'))
         put(r/'training.py',read(ROOT/'templates/training.py'))
         ext.package(data,base or ROOT,r)
         put(r/pub.POLICY,pub.proposal(prepared))

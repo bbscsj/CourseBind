@@ -50,3 +50,16 @@ WX-101 has eight slides. Answers for the final two questions appear in speaker n
 從原始碼發行包建置 wheel，在全新虛擬環境安裝後於專案外執行。核對套件內 58 個檔案及 27 項基準摘要。內附入門課程和自訂天氣課程均通過 PPTX、學員版與講師版網站建置及驗證。另以獨立課程的 coursebind.py 複驗。
 
 Built the wheel from the source distribution, installed it into a fresh virtual environment and ran it outside the checkout. Verified 58 package files and 27 baseline hashes. The bundled starter and custom weather course both passed PPTX generation and both website builds and checks. Also checked the standalone coursebind.py entry point.
+
+## 離線作者指南 · Offline Authoring guide
+
+2026-12-28 · CourseBind 2.0.2 · macOS · Python 3.12.9
+
+| 範圍 / Scope | 複核結果 / Verified result |
+| --- | --- |
+| 來源與測試 / Sources and tests | `python tooling/build_authoring.py` 重建 HTML；檢查 Markdown、產生器與互動腳本一致。基線 27 項，完整測試 77 項（51 課程及封裝、1 瀏覽器整合、25 轉換與網站）通過。 / Regenerated the HTML and checked it against the Markdown, generator and embedded script. All 27 baseline hashes and 77 tests passed (51 course and packaging, 1 browser integration and 25 converter and site tests). |
+| 套件與課程 / Package and course | 從 sdist 建置 wheel，兩者通過 `twine check`。由安裝版 CLI 在無可用 Playwright 瀏覽器的環境建立獨立課程，依序執行 `sync`、`check`、`slides`、`build`、`verify`；`preflight` 如預期因時數待核准而阻止交付。 / Built the wheel from the sdist; both passed `twine check`. From the installed CLI, created the course without an available Playwright browser and ran `sync`, `check`, `slides`, `build` and `verify`. `preflight` blocked release as expected because hours are pending. |
+| 分版 / Edition separation | 雨量 CSV 出現在兩版；授課備註僅在講師版；作者指南不進入兩版分發網站。四份外部 Markdown 的自訂範例及內嵌補充模式亦曾實測通過。 / Both editions contain the rainfall CSV, only the instructor edition contains notes, and neither site contains the authoring guide. The four-file custom Markdown example and inline extension also passed earlier checks. |
+| 離線體驗 / Offline experience | 來源工作區與獨立課程均以離線 Chromium 核對手冊連結、欄位標籤、附件與自訂文件節點、兩張內嵌 SVG，以及停用 JavaScript 的備用說明。390 與 1280 像素寬度無整頁橫向溢出；未發出 HTTP 請求。 / Offline Chromium verified links, requirement badges, asset and document nodes, two inline SVG diagrams and the no-JavaScript fallback. No page-level horizontal overflow at 390 or 1280 pixels and no HTTP requests. |
+
+未發布；未在其他瀏覽器或 Markdown 預覽器驗證，也未執行人工逐頁審查。 / Nothing was published. Other browsers, Markdown previewers and manual page-by-page review were not tested.

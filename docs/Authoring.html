@@ -1,0 +1,784 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新增與維護教材 / Authoring</title><style>
+:root{--ink:#142f38;--muted:#49646a;--line:#ccd6d2;--teal:#146958;--navy:#103945;--mint:#a5f0d2;--paper:#f7f6f1;--orange:#f6ac78}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+a{color:var(--teal);text-underline-offset:4px}a:hover{color:var(--navy)}:focus-visible{outline:3px solid #ed8852;outline-offset:3px}
+.bar,.hero,.shell{width:min(1120px,92%);margin:auto}
+.bar,.brand,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{padding:20px 0;justify-content:space-between}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:780;line-height:1.6}
+.tools a,.tools button{font:550 14px/1.5 system-ui;color:var(--ink);background:#fff;border:1px solid #c5d2ce;border-radius:8px;padding:7px 13px;text-decoration:none;cursor:pointer}
+.tools a{background:var(--mint);border-color:var(--mint)}.tools :hover{background:#def2e9}
+.hero{background:var(--navy);color:white;padding:32px 5%;border-radius:22px;min-height:206px;display:flex;flex-flow:column;justify-content:center;position:relative;overflow:hidden}
+.hero .art{position:absolute;right:4%;top:5%;height:90%;width:23%}.hero h1{margin:6px 0 0;font-size:clamp(27px,3.1vw,42px);line-height:1.32;letter-spacing:-.035em;max-width:77%;overflow-wrap:anywhere}
+.hero h1 span{display:block;font-size:clamp(16px,1.6vw,21px);color:#bfdbde;line-height:1.4;margin-top:6px;font-weight:450;letter-spacing:0}
+.hero h1 a{color:inherit}.eyebrow,.sidebar h2{font:700 12px/1.6 ui-monospace,monospace;letter-spacing:1.5px;color:var(--teal)}.eyebrow{color:var(--mint);max-width:75%}.eyebrow b{color:var(--orange);margin-right:14px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(26px,4vw,56px);padding:34px 0 48px}
+.sidebar{position:sticky;top:18px;max-height:calc(100vh - 36px);align-self:start;overflow:auto}
+.sidebar h2{margin:4px 0 13px}.nav-link{display:block;color:var(--muted);font-size:14px;line-height:1.55;text-decoration:none;padding:11px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.nav-link:hover,.nav-link[aria-current]{background:#e1eee9;color:var(--teal)}.nav-link.level-1{font-weight:680;color:var(--navy)}.level-3,.level-4{padding-left:18px;font-size:13px}
+.shell.nav-hidden{grid-template-columns:minmax(0,1fr);max-width:880px}
+.document{min-width:0;overflow-wrap:anywhere}.document :is(h1,h2,h3,h4){scroll-margin-top:20px;margin:30px 0 12px;line-height:1.4;color:var(--navy)}
+.document h2{font-size:23px;padding-top:24px;border-top:1px solid var(--line)}.document h2:first-child{padding-top:0;border:0;margin-top:0}
+.document h2 span{font-size:16px;color:var(--teal);font-weight:550;display:inline-block;margin-left:12px}
+.document h3{color:var(--teal);font-size:19px}.document p{margin:10px 0 18px}.document p[lang=en],.english{display:block;color:var(--muted);font-size:15px;line-height:1.6;margin-top:5px}
+.document strong{color:var(--teal)}.document blockquote{margin:16px 0;background:#e1eee9;border-left:4px solid var(--orange);padding:4px 20px;border-radius:0 10px 10px 0}
+.document hr{border:0;border-top:1px solid var(--line)}.link-restricted{color:var(--muted)}.link-restricted small{font-size:12px}
+.document .status{display:inline-block;background:#e1eee9;color:var(--teal);padding:4px 12px;font-size:13px;border-radius:6px;margin:0}.document .status+h2{margin-top:18px}.document li{margin:9px 0}.document li::marker{color:var(--teal);font-weight:700}
+.document h2:target{color:var(--teal)}.document a:hover{text-decoration-thickness:2px}
+.table-scroll{max-width:100%;overflow-x:auto;margin:16px 0 26px;border:1px solid var(--line);border-radius:10px}.document table{min-width:100%;border-collapse:collapse;font-size:13px}.document th{background:#103945;color:white;text-align:left;padding:10px 12px;white-space:nowrap}.document td{padding:10px 12px;border-bottom:1px solid #d3dfdb;vertical-align:top}.document tr:nth-child(even) td{background:#eef6f1}.document tr:hover td{background:#def2e9}.document pre{background:#103945;color:#e1fff4;overflow:auto;border-radius:9px;padding:16px}.document code{overflow-wrap:anywhere}.diagram-frame{margin:20px 0 27px;padding:22px 12px;border:1px solid #c5d2ce;border-radius:12px;background:linear-gradient(180deg,#ffffff,#e1eee9);overflow:auto;text-align:center}.diagram-frame svg{display:block;max-width:100%;height:auto;margin:auto}.diagram-frame details{font-size:12px;text-align:left;margin-top:10px}.diagram-frame details pre{white-space:pre-wrap}.footer{text-align:center;font-size:12px;color:#49646a;padding:0 12px 30px}.hidden{display:none!important}
+
+@media(max-width:840px){.shell{display:block;padding-top:20px}.sidebar{position:static;max-height:175px;margin:0 0 26px;border-bottom:1px solid var(--line)}.hero{min-height:170px;padding:25px 5%}.document h2{font-size:21px}}
+@media(max-width:600px){.bar{padding:14px 0}.brand{font-size:19px;gap:5px}.brand svg{width:26px}.tools{gap:4px}.tools a,.tools button{padding:6px 8px;font-size:12px}.hero .art{display:none}.hero h1,.eyebrow{max-width:100%}.hero{border-radius:15px}.document h2 span{display:block;margin:4px 0}.sidebar{max-height:140px}.eyebrow{letter-spacing:.6px}}
+@media print{body,.hero{background:white;color:black}.hero{min-height:0;padding:0}.hero h1 span,.eyebrow,.eyebrow b{color:#146958}.art,.tools,.sidebar,.footer{display:none!important}.shell{display:block;padding:0}.diagram-frame{break-inside:avoid}.document h1,.document h2{break-after:avoid}}
+
+.document .guide-branch{margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:8px}
+.document .guide-branch>summary{cursor:pointer;padding:12px 0;font-weight:700}
+.document .guide-branch>summary h3,.document .guide-branch>summary h4{display:inline;margin:0;padding:0;border:0}
+.document .guide-branch .guide-branch{margin-left:8px}
+.json-explorer{margin:18px 0;padding:16px;border-radius:12px;background:#103945;color:#eef8f7}
+.json-explorer[hidden]{display:none}
+.document .json-explorer h3{margin:0 0 8px;color:inherit}
+.json-explorer .json-actions,.json-explorer .json-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.json-explorer button{font:inherit;cursor:pointer}
+.json-actions button{padding:4px 10px;border:1px solid #729093;border-radius:6px;background:#29444b;color:#fff}
+.json-actions button:disabled{opacity:.55;cursor:default}
+.json-legend span,.json-kind,.json-requirement{padding:1px 5px;border-radius:4px;border:1px solid currentColor;font-size:.8rem}
+.json-requirement[data-requirement=required]{color:#fff;background:#355468}
+.json-requirement[data-requirement=optional]{color:#c6d6da}
+.json-requirement[data-requirement=conditional]{color:#ffdc91}
+.json-requirement[data-requirement=choice]{color:#e4c9ff}
+.json-explorer [data-kind=Object]{color:#86c5ff}.json-explorer [data-kind=Array]{color:#dbb4ff}
+.json-explorer [data-kind=String]{color:#90e6bb}.json-explorer [data-kind=Number]{color:#ffcb78}
+.json-explorer [data-kind=Boolean]{color:#f7a9cd}.json-explorer [data-kind=Null]{color:#e4e6eb}
+.json-nodes{padding:8px;background:#0d171c;border-radius:8px}
+.json-explorer ul{list-style:none;padding-inline-start:12px;margin:0}
+.json-explorer .json-nodes>ul{padding:0}
+.json-explorer li{margin:0;padding:0}
+.json-row{display:inline-block;max-width:100%;padding:4px 6px;border:0;border-radius:4px;background:none;color:inherit;text-align:start;overflow-wrap:anywhere}
+.json-explorer summary{cursor:pointer;overflow-wrap:anywhere}
+.json-row[aria-current=true],.json-explorer summary[aria-current=true]>.json-row{outline:1px solid #86c5ff;background:#29444b}
+.json-explorer :focus-visible{outline:2px solid #fff;outline-offset:2px}
+.json-explorer code{background:transparent;color:inherit;overflow-wrap:anywhere}
+.json-inspector{margin-top:12px;padding:10px;border:1px solid #729093;border-radius:8px}
+.json-inspector dl{margin:0}.json-inspector dt{font-weight:700}.json-inspector dd{margin:0 0 6px;overflow-wrap:anywhere}
+.json-reference{min-width:0;margin-top:12px;padding:12px;border-radius:8px;background:#fff;color:#172329}
+.json-reference>h2{margin-top:0}
+</style></head><body>
+<header class="bar"><div class="brand"><svg width="33" height="32" viewBox="0 0 36 32" aria-hidden="true"><path fill="#0f7667" d="M1 3Q11 2 17 8V31Q11 26 1 26ZM35 3Q25 2 19 8V31Q25 26 35 26Z"/><path fill="#ef8849" d="M7 0L17 5V12L7 7Z"/></svg>CourseBind</div>
+<div class="tools"><a class="home-link" href="Start_Here.html">首頁 / Home</a><button id="toggle-nav">目錄 / Contents</button></div></header><section class="hero" id="section-1"><div class="eyebrow">教材 / COURSE MATERIAL</div><h1>新增與維護教材<span lang="en">Authoring</span></h1><svg class="art" viewBox="0 0 400 360" aria-hidden="true">
+<circle cx="200" cy="180" r="158" fill="#194b56"/><circle cx="200" cy="180" r="175" fill="none" stroke="#66aeaa" stroke-dasharray="2 8"/>
+<g transform="rotate(10 210 180)"><rect x="122" y="59" width="218" height="260" rx="15" fill="#ef9163"/><rect x="105" y="48" width="218" height="259" rx="15" fill="#93e1c2"/></g>
+<g transform="rotate(-9 175 173)"><rect x="62" y="46" width="218" height="260" rx="14" fill="#fef8e9"/><path d="M92 46V306" stroke="#e0d7c2" stroke-width="2"/>
+<path d="M118 88H217M118 105H186" stroke="#17515a" stroke-width="9" stroke-linecap="round"/>
+<path d="M119 147H231M119 166H217M119 185H225" stroke="#b1c7bf" stroke-width="6" stroke-linecap="round"/>
+<path d="M131 268V243M163 268V216M195 268V230M227 268V204" stroke="#198273" stroke-width="18"/></g>
+<circle cx="297" cy="113" r="54" fill="#f6ac78"/><path d="M270 113L288 130L323 94" stroke="#123d47" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></section>
+<div class="shell"><aside id="sidebar" class="sidebar"><h2>CONTENTS · 目錄</h2><a class="nav-link level-1" href="#section-1" title="新增與維護教材 / Authoring">新增與維護教材 / Authoring</a>
+<a class="nav-link level-2" href="#section-2" title="從你的任務開始 / Start with your task">從你的任務開始 / Start with your task</a>
+<a class="nav-link level-2" href="#section-3" title="1. 快速開始：從一課到兩版網站 / Quick start: one module, two sites">1. 快速開始：從一課到兩版網站 / Quick start: one module, two sites</a>
+<a class="nav-link level-3" href="#section-4" title="完整範例：一個模組的 my-course.json / Complete one-module example">完整範例：一個模組的 my-course.json / Complete one-module example</a>
+<a class="nav-link level-2" href="#section-5" title="2. 先找位置，再看欄位 / Explore the field tree">2. 先找位置，再看欄位 / Explore the field tree</a>
+<a class="nav-link level-3" href="#section-6" title="課程 course.json：整門課共用的資料 / Course-wide settings">課程 course.json：整門課共用的資料 / Course-wide settings</a>
+<a class="nav-link level-3" href="#section-7" title="階段 stages[]：為模組分組 / Stage groupings">階段 stages[]：為模組分組 / Stage groupings</a>
+<a class="nav-link level-3" href="#section-8" title="模組 modules[]：一堂課的內容 / What belongs to one lesson">模組 modules[]：一堂課的內容 / What belongs to one lesson</a>
+<a class="nav-link level-4" href="#section-9" title="基本資料：id、stage、標題與時數 / Identity, title and hours">基本資料：id、stage、標題與時數 / Identity, title and hours</a>
+<a class="nav-link level-4" href="#section-10" title="教學內容：主題、目標、知識與案例 / Topics, outcomes, concepts and cases">教學內容：主題、目標、知識與案例 / Topics, outcomes, concepts and cases</a>
+<a class="nav-link level-4" href="#section-11" title="教材和附件：documents、assets / Lesson documents and attachments">教材和附件：documents、assets / Lesson documents and attachments</a>
+<a class="nav-link level-4" href="#section-12" title="實驗與評量：依功能開關填寫 / Labs and assessment">實驗與評量：依功能開關填寫 / Labs and assessment</a>
+<a class="nav-link level-2" href="#section-13" title="3. 自訂文件 documents：選角色、模式與來源 / Custom documents: role, mode and source">3. 自訂文件 documents：選角色、模式與來源 / Custom documents: role, mode and source</a>
+<a class="nav-link level-3" href="#section-14" title="可選角色與預設分版 / Roles and default site editions">可選角色與預設分版 / Roles and default site editions</a>
+<a class="nav-link level-3" href="#section-15" title="範例：四份外部 Markdown 取代模板 / Example: replace four templates with Markdown files">範例：四份外部 Markdown 取代模板 / Example: replace four templates with Markdown files</a>
+<a class="nav-link level-3" href="#section-16" title="範例：只在模板後補一段 / Example: append to the template">範例：只在模板後補一段 / Example: append to the template</a>
+<a class="nav-link level-3" href="#section-17" title="簡報大綱有額外規則 / Slide outlines have extra rules">簡報大綱有額外規則 / Slide outlines have extra rules</a>
+<a class="nav-link level-2" href="#section-18" title="4. 附件 assets：附檔不等於改講義 / Assets: attach files without replacing a document">4. 附件 assets：附檔不等於改講義 / Assets: attach files without replacing a document</a>
+<a class="nav-link level-2" href="#section-19" title="5. 維護既有課程：該改哪個檔案？ / Maintenance: what should I edit?">5. 維護既有課程：該改哪個檔案？ / Maintenance: what should I edit?</a>
+<a class="nav-link level-2" href="#section-20" title="6. 檢查兩版與發布前核准 / Verify both editions and obtain approval">6. 檢查兩版與發布前核准 / Verify both editions and obtain approval</a></aside><main class="document"><h2 id="section-2">從你的任務開始 <span>Start with your task</span></h2>
+<ul>
+<li><strong><a href="#quick-start">新增課程 / Create a course</a></strong>：從一個完整的 <code>course.json</code> 開始，做出學員版與講師版。 / Start with a complete <code>course.json</code> and build both editions.</li>
+<li><strong><a href="#maintenance">維護既有課程 / Update a course</a></strong>：找出應該修改的來源檔案，再同步與驗證。 / Find the source file to edit, then sync and verify.</li>
+<li><strong><a href="#documents">自訂講義 / Customize a handout</a></strong>：在互動教學中開啟 <code>documents</code> 節點，查看文件角色、模式與來源。 / Open the <code>documents</code> node to explore roles, modes and sources.</li>
+<li><strong><a href="#assets">加入附件 / Attach files</a></strong>：在互動教學中查看 <code>assets</code> 與 <code>course_assets</code>，了解模組附件和全課程共用附件的差別。 / Explore <code>assets</code> and <code>course_assets</code> for module and shared course attachments.</li>
+<li><strong><a href="#course-fields">查看欄位階層 / Explore the field tree</a></strong>：先找欄位在哪一層，再展開用途與填寫方式。 / Find where a field belongs, then expand its group to see what to enter.</li>
+</ul>
+<p><a id="quick-start"></a></p>
+<h2 id="section-3">1. 快速開始：從一課到兩版網站 <span>Quick start: one module, two sites</span></h2>
+<p><code>course.json</code> 是課程的共同來源：根層描述整門課，<code>modules</code> 陣列中的每筆資料描述一堂課。請用 UTF-8，只處理可信的素材。若根目錄已有 <code>defaults/</code>，代表課程已建立，<strong>不要再跑 <code>create</code></strong>。</p>
+<p><code>course.json</code> is the shared source: root fields describe the course, and each <code>modules</code> entry describes one lesson. Use UTF-8 and trusted sources. If your root already contains <code>defaults/</code>, the course exists: <strong>do not rerun <code>create</code></strong>.</p>
+<p><strong>先看流程 / Workflow at a glance</strong></p>
+<figure class="diagram-frame" aria-label="Mermaid diagram"><svg xmlns="http://www.w3.org/2000/svg" id="md2html-diagram-1" width="100%" class="flowchart" style="max-width: 369.5625px;" viewBox="4 4 369.5625 688" role="graphics-document document" aria-roledescription="flowchart-v2" data-mermaid-version="12.4.0"><style>#md2html-diagram-1{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:16px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#md2html-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#md2html-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#md2html-diagram-1 .error-icon{fill:#552222;}#md2html-diagram-1 .error-text{fill:#552222;stroke:#552222;}#md2html-diagram-1 .edge-thickness-normal{stroke-width:1px;}#md2html-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#md2html-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#md2html-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#md2html-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#md2html-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#md2html-diagram-1 .marker{fill:#333333;stroke:#333333;}#md2html-diagram-1 .marker.cross{stroke:#333333;}#md2html-diagram-1 svg{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:16px;}#md2html-diagram-1 p{margin:0;}#md2html-diagram-1 .label{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;color:#333;}#md2html-diagram-1 .cluster-label text{fill:#333;}#md2html-diagram-1 .cluster-label span{color:#333;}#md2html-diagram-1 .cluster-label span p{background-color:transparent;}#md2html-diagram-1 .label text,#md2html-diagram-1 span{fill:#333;color:#333;}#md2html-diagram-1 .node rect,#md2html-diagram-1 .node circle,#md2html-diagram-1 .node ellipse,#md2html-diagram-1 .node polygon,#md2html-diagram-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#md2html-diagram-1 .rough-node .label text,#md2html-diagram-1 .node .label text,#md2html-diagram-1 .image-shape .label,#md2html-diagram-1 .icon-shape .label{text-anchor:middle;}#md2html-diagram-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#md2html-diagram-1 .rough-node .label,#md2html-diagram-1 .node .label,#md2html-diagram-1 .image-shape .label,#md2html-diagram-1 .icon-shape .label{text-align:center;}#md2html-diagram-1 .node.clickable{cursor:pointer;}#md2html-diagram-1 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#md2html-diagram-1 .arrowheadPath{fill:#333333;}#md2html-diagram-1 .edgePaths .path{stroke:#333333;stroke-width:1px;}#md2html-diagram-1 .flowchart-link{stroke:#333333;fill:none;}#md2html-diagram-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#md2html-diagram-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#md2html-diagram-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#md2html-diagram-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#md2html-diagram-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#md2html-diagram-1 .cluster text{fill:#333;}#md2html-diagram-1 .cluster span{color:#333;}#md2html-diagram-1 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#md2html-diagram-1 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#md2html-diagram-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#md2html-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#md2html-diagram-1 rect.text{fill:none;stroke-width:0;}#md2html-diagram-1 .icon-shape,#md2html-diagram-1 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#md2html-diagram-1 .icon-shape p,#md2html-diagram-1 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#md2html-diagram-1 .icon-shape .label rect,#md2html-diagram-1 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#md2html-diagram-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#md2html-diagram-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#md2html-diagram-1 .node .neo-node{stroke:#9370DB;}#md2html-diagram-1 [data-look=&quot;neo&quot;].node rect,#md2html-diagram-1 [data-look=&quot;neo&quot;].cluster rect,#md2html-diagram-1 [data-look=&quot;neo&quot;].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-1 [data-look=&quot;neo&quot;].swimlane.cluster rect{filter:none;}#md2html-diagram-1 [data-look=&quot;neo&quot;].node path{stroke:#9370DB;stroke-width:1px;}#md2html-diagram-1 [data-look=&quot;neo&quot;].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-1 [data-look=&quot;neo&quot;].node .neo-line path{stroke:#9370DB;filter:none;}#md2html-diagram-1 [data-look=&quot;neo&quot;].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-1 [data-look=&quot;neo&quot;].node circle .state-start{fill:#000000;}#md2html-diagram-1 [data-look=&quot;neo&quot;].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-1 [data-look=&quot;neo&quot;].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-1 :root{--mermaid-font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;}</style><g><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="md2html-diagram-1-md2html-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M88,84L88,160.92893218813452Q88,168 95.07106781186548,168L154.92893218813452,168Q162,168 162,175.07106781186548L162,184" id="md2html-diagram-1-L_new_source_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.671630859375 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_new_source_0" data-points="W3sieCI6ODgsInkiOjg0fSx7IngiOjg4LCJ5IjoxNjh9LHsieCI6MTYyLCJ5IjoxNjh9LHsieCI6MTYyLCJ5IjoxODh9XQ==" data-look="neo" marker-end="url(#md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin)"/><path d="M280,84L280,160.92893218813452Q280,168 272.9289321881345,168L213.07106781186548,168Q206,168 206,175.07106781186548L206,184" id="md2html-diagram-1-L_existing_source_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.6716766357422 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_existing_source_0" data-points="W3sieCI6MjgwLCJ5Ijo4NH0seyJ4IjoyODAsInkiOjE2OH0seyJ4IjoyMDYsInkiOjE2OH0seyJ4IjoyMDYsInkiOjE4OH1d" data-look="neo" marker-end="url(#md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin)"/><path d="M184,308L184,408" id="md2html-diagram-1-L_source_materials_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_source_materials_0" data-points="W3sieCI6MTg0LCJ5IjozMDh9LHsieCI6MTg0LCJ5Ijo0MTJ9XQ==" data-look="neo" marker-end="url(#md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin)"/><path d="M162,508L162,520.9289321881345Q162,528 154.92893218813452,528L95.07106781186548,528Q88,528 88,535.0710678118655L88,608" id="md2html-diagram-1-L_materials_student_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.67172241210938 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_materials_student_0" data-points="W3sieCI6MTYyLCJ5Ijo1MDh9LHsieCI6MTYyLCJ5Ijo1Mjh9LHsieCI6ODgsInkiOjUyOH0seyJ4Ijo4OCwieSI6NjEyfV0=" data-look="neo" marker-end="url(#md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin)"/><path d="M206,508L206,520.9289321881345Q206,528 213.07106781186548,528L272.9289321881345,528Q280,528 280,535.0710678118655L280,608" id="md2html-diagram-1-L_materials_instructor_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 164.67172241210938 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_materials_instructor_0" data-points="W3sieCI6MjA2LCJ5Ijo1MDh9LHsieCI6MjA2LCJ5Ijo1Mjh9LHsieCI6MjgwLCJ5Ijo1Mjh9LHsieCI6MjgwLCJ5Ijo2MTJ9XQ==" data-look="neo" marker-end="url(#md2html-diagram-1-md2html-diagram-1_flowchart-v2-pointEnd-margin)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(87.671875, 136)"><g class="label" data-id="L_new_source_0" transform="translate(-23.171875, -12)"><foreignObject width="46.34375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>create</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(279.53125, 136)"><g class="label" data-id="L_existing_source_0" transform="translate(-86.03125, -12)"><foreignObject width="172.0625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>直接維護 <span class="english" lang="en">Edit in place</span></p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(183.7890625, 360)"><g class="label" data-id="L_source_materials_0" transform="translate(-81.7890625, -12)"><foreignObject width="163.578125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>sync → check → slides</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(87.8203125, 560)"><g class="label" data-id="L_materials_student_0" transform="translate(-51.3203125, -12)"><foreignObject width="102.640625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>build → verify</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(279.8203125, 560)"><g class="label" data-id="L_materials_instructor_0" transform="translate(-51.3203125, -12)"><foreignObject width="102.640625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>build → verify</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="md2html-diagram-1-flowchart-new-0" data-look="neo" transform="translate(88, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"/><g class="label" style="" transform="translate(-60, -24)"><rect/><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>新課程 <span class="english" lang="en">New course</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-1-flowchart-source-1" data-look="neo" transform="translate(184, 248)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"/><g class="label" style="" transform="translate(-60, -48)"><rect/><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>獨立課程 course.json <span class="english" lang="en">Standalone source</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-1-flowchart-existing-2" data-look="neo" transform="translate(280, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"/><g class="label" style="" transform="translate(-60, -24)"><rect/><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>既有課程 <span class="english" lang="en">Existing course</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-1-flowchart-materials-5" data-look="neo" transform="translate(184, 460)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"/><g class="label" style="" transform="translate(-60, -36)"><rect/><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>教材與簡報 <span class="english" lang="en">Materials and decks</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-1-flowchart-student-7" data-look="neo" transform="translate(88, 648)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"/><g class="label" style="" transform="translate(-60, -24)"><rect/><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>學員版 <span class="english" lang="en">Student site</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-1-flowchart-instructor-9" data-look="neo" transform="translate(280, 648)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"/><g class="label" style="" transform="translate(-60, -24)"><rect/><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>講師版 <span class="english" lang="en">Instructor site</span></p></span></div></foreignObject></g></g></g></g></g><defs><filter id="md2html-diagram-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="md2html-diagram-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs></svg><details><summary>查看 Mermaid 原始碼 / View Mermaid source</summary><pre><code>flowchart TD
+    new[&quot;新課程 / New course&quot;] --&gt;|create| source[&quot;獨立課程 course.json / Standalone source&quot;]
+    existing[&quot;既有課程 / Existing course&quot;] --&gt;|直接維護 / Edit in place| source
+    source --&gt;|sync → check → slides| materials[&quot;教材與簡報 / Materials and decks&quot;]
+    materials --&gt;|build → verify| student[&quot;學員版 / Student site&quot;]
+    materials --&gt;|build → verify| instructor[&quot;講師版 / Instructor site&quot;]
+</code></pre></details></figure>
+<p><code>preflight</code> 列出交付阻塞；是否發布仍由課程負責人決定。 / <code>preflight</code> reports release blockers; the course owner still decides whether to release.</p>
+<p>先展開<a href="#full-example">完整範例</a>，將內容存成工具根目錄的 <code>my-course.json</code>。使用已依 <code>pyproject.toml</code> 安裝相依套件的 Python 3.12+ 環境；在工具根目錄執行前兩行，<code>cd</code> 之後在新課程根目錄執行。若環境的指令是 <code>python3</code>，請用它取代 <code>python</code>。</p>
+<p>Expand the <a href="#full-example">complete example</a> and save it as <code>my-course.json</code> in the toolkit root. Use Python 3.12+ with the dependencies from <code>pyproject.toml</code> installed. Run the first two commands in the toolkit root and the commands after <code>cd</code> in the generated course. Use <code>python3</code> instead of <code>python</code> if that is how your environment names the interpreter.</p>
+<pre><code class="language-sh">python coursebind.py baseline
+python coursebind.py create my-course.json courses/WX
+cd courses/WX
+python coursebind.py sync
+python coursebind.py check
+python coursebind.py slides
+python coursebind.py build
+python coursebind.py verify
+python coursebind.py preflight
+</code></pre>
+<p>先打開 <code>site/student/index.html</code> 和 <code>site/instructor/index.html</code> 比對。這個範例的建置可驗證，但 <code>preflight</code> 應因時數或核准未完成而回傳非零狀態；它不會發布。如果還在編課綱、尚未建立課程，請用 <code>docs/ai_authoring/WORKFLOW.md</code> 的規劃與續作流程。</p>
+<p>Compare <code>site/student/index.html</code> and <code>site/instructor/index.html</code>. This example can pass build verification, but <code>preflight</code> should exit nonzero because hours or approvals are still pending. It does not publish. If you are still drafting a curriculum and have not created a course, use the planning and handoff steps in <code>docs/ai_authoring/WORKFLOW.md</code>.</p>
+<p><a id="full-example"></a></p>
+<details class="guide-branch"><summary><h3 id="section-4">完整範例：一個模組的 <code>my-course.json</code> / Complete one-module example</h3></summary>
+
+<p>這份範例關閉實驗與測驗，並用 <code>documents</code> 為學員手冊補一段討論。兩個附件都已在工具根目錄下的 <code>examples/reading/</code>：<code>course_assets</code> 把雨量 CSV 提供給兩版，模組的 <code>assets</code> 只把備註交給講師。請將 <code>my-course.json</code> 存在工具根目錄，讓相對路徑能找到附件。時數保持待核准。</p>
+<p>This example disables labs and quizzes and uses <code>documents</code> to append a discussion to the student handbook. Both attachments are shipped under <code>examples/reading/</code> in the toolkit root: <code>course_assets</code> shares the rainfall CSV with both editions, while the module's <code>assets</code> keeps its notes instructor-only. Save <code>my-course.json</code> in the toolkit root so the relative paths resolve. Hours remain pending.</p>
+<pre><code class="language-json">{
+  &quot;prefix&quot;: &quot;WX&quot;,
+  &quot;name&quot;: &quot;閱讀天氣紀錄 / Reading weather records&quot;,
+  &quot;goal&quot;: &quot;分辨零值和缺測值。 / Distinguish zero from missing data.&quot;,
+  &quot;features&quot;: {&quot;lab&quot;: false, &quot;quiz&quot;: false},
+  &quot;course_assets&quot;: [
+    {
+      &quot;source&quot;: &quot;examples/reading/weather.csv&quot;,
+      &quot;target&quot;: &quot;weather.csv&quot;,
+      &quot;editions&quot;: [&quot;student&quot;, &quot;instructor&quot;]
+    }
+  ],
+  &quot;modules&quot;: [
+    {
+      &quot;id&quot;: &quot;WX-101&quot;,
+      &quot;stage&quot;: 1,
+      &quot;hours&quot;: &quot;待核准 / Pending&quot;,
+      &quot;title_zh&quot;: &quot;讀懂雨量紀錄&quot;,
+      &quot;title_en&quot;: &quot;Reading rainfall records&quot;,
+      &quot;documents&quot;: {
+        &quot;student_handbook&quot;: {
+          &quot;mode&quot;: &quot;extended&quot;,
+          &quot;content&quot;: &quot;## 延伸討論 / Further discussion\n\n還有哪些缺測原因？ / What else can cause a missing reading?&quot;
+        }
+      },
+      &quot;assets&quot;: [
+        {
+          &quot;type&quot;: &quot;solution&quot;,
+          &quot;source&quot;: &quot;examples/reading/notes.txt&quot;,
+          &quot;target&quot;: &quot;facilitator-notes.txt&quot;,
+          &quot;editions&quot;: [&quot;instructor&quot;]
+        }
+      ],
+      &quot;topics&quot;: [&quot;雨量 / Rainfall&quot;, &quot;缺測 / Missing data&quot;],
+      &quot;objective&quot;: &quot;能從雨量表指出哪些日期有有效讀數。 / Identify dates with valid readings in a rainfall table.&quot;,
+      &quot;knowledge&quot;: &quot;零是有效讀數；空白代表沒有讀數，不能當成零。 / Zero is a valid observation; a blank is not a reading.&quot;,
+      &quot;case&quot;: &quot;週一記錄為零，週二儀器故障。只有週一有有效讀數。 / Monday recorded zero; the sensor failed on Tuesday. Only Monday has a valid reading.&quot;,
+      &quot;selfcheck&quot;: &quot;為什麼不能把週二的空白填成零？ / Why should Tuesday's blank not be replaced with zero?&quot;,
+      &quot;source&quot;: &quot;自製合成教學資料 / Synthetic classroom example&quot;
+    }
+  ]
+}
+</code></pre>
+</details>
+<p><a id="course-fields"></a></p>
+<h2 id="section-5">2. 先找位置，再看欄位 <span>Explore the field tree</span></h2>
+<p>先選課程、階段或模組，再看你要修改的那組欄位。<code>stages</code> 和 <code>modules</code> 都在 <code>course.json</code> 根層；用 <code>modules[].stage</code> 對應 <code>stages[].id</code>，<strong>不是</strong>把模組放進 <code>stages</code> 裡。完整資料契約見 <code>tooling/schemas/course.schema.json</code>。</p>
+<p>Start with the course, a stage or a module, then find the group you need. <code>stages</code> and <code>modules</code> are siblings at the root. Link <code>modules[].stage</code> to <code>stages[].id</code> rather than nesting modules inside stages. See <code>tooling/schemas/course.schema.json</code> for the full data contract.</p>
+<p><a id="example-tree"></a></p>
+<section class="json-explorer" id="json-explorer" aria-labelledby="json-heading" hidden>
+  <h3 id="json-heading">JSON 階層互動教學 / Interactive JSON explorer</h3>
+  <p>欄位旁的標籤顯示填寫規則；點節點可查明條件。 / Field badges show what to fill in. Select a node for details.</p>
+  <div class="json-actions">
+    <button type="button" data-action="previous">上一層 / Previous level</button>
+    <button type="button" data-action="next">展開下一層 / Next level</button>
+    <button type="button" data-action="expand">全部展開 / Expand all</button>
+    <button type="button" data-action="reset">重置 / Reset</button>
+  </div>
+  <label><input type="checkbox" id="json-show-missing"> 顯示範例未填欄位 / Show fields not in the example</label>
+  <p id="json-level" aria-live="polite"></p>
+  <div class="json-legend" aria-label="資料型別 / Types"></div>
+  <div class="json-nodes" aria-label="範例節點 / Example nodes"></div>
+  <section class="json-inspector" aria-label="節點詳情 / Node details">
+    <dl aria-live="polite">
+      <dt>節點 / Node</dt><dd id="json-key"></dd>
+      <dt>欄位說明 / Field guide</dt><dd id="json-description"></dd>
+    </dl>
+  </section>
+</section>
+<script type="application/json" id="json-example">{"prefix": "WX", "name": "閱讀天氣紀錄 / Reading weather records", "goal": "分辨零值和缺測值。 / Distinguish zero from missing data.", "features": {"lab": false, "quiz": false}, "course_assets": [{"source": "examples/reading/weather.csv", "target": "weather.csv", "editions": ["student", "instructor"]}], "modules": [{"id": "WX-101", "stage": 1, "hours": "待核准 / Pending", "title_zh": "讀懂雨量紀錄", "title_en": "Reading rainfall records", "documents": {"student_handbook": {"mode": "extended", "content": "## 延伸討論 / Further discussion\n\n還有哪些缺測原因？ / What else can cause a missing reading?"}}, "assets": [{"type": "solution", "source": "examples/reading/notes.txt", "target": "facilitator-notes.txt", "editions": ["instructor"]}], "topics": ["雨量 / Rainfall", "缺測 / Missing data"], "objective": "能從雨量表指出哪些日期有有效讀數。 / Identify dates with valid readings in a rainfall table.", "knowledge": "零是有效讀數；空白代表沒有讀數，不能當成零。 / Zero is a valid observation; a blank is not a reading.", "case": "週一記錄為零，週二儀器故障。只有週一有有效讀數。 / Monday recorded zero; the sensor failed on Tuesday. Only Monday has a valid reading.", "selfcheck": "為什麼不能把週二的空白填成零？ / Why should Tuesday's blank not be replaced with zero?", "source": "自製合成教學資料 / Synthetic classroom example"}]}</script>
+
+<p>在離線 HTML 版中，節點旁的「必填／選填／條件必填／擇一」說明欄位規則；「範例未填」只代表本例未提供值。點選節點可查看更多說明。若無法操作互動樹，可直接看<a href="#full-example">完整 JSON</a>或下方欄位說明。</p>
+<p>In the offline HTML guide, the field badge shows whether a field is required, optional, conditional or one of a choice. “Not supplied” only means this example has no value. Select a node for details, or see the <a href="#full-example">complete JSON</a> and field guide below if the interactive tree is unavailable.</p>
+<p><a id="course-reference"></a></p>
+<details class="guide-branch"><summary><h3 id="section-6">課程 <code>course.json</code>：整門課共用的資料 / Course-wide settings</h3></summary>
+
+<ul>
+<li><strong>必填 / Required · <code>prefix</code></strong>：整門課共用的代號，使用 2–12 碼大寫英數字，英文開頭，例如 <code>WX</code>。 / Use a 2–12 character uppercase alphanumeric course code starting with a letter.</li>
+<li><strong>必填 / Required · <code>name</code></strong>：顯示在首頁與課綱的課程名稱，可填雙語文字或語言對照物件。 / Name shown on the course home and in the curriculum. Use bilingual text or a locale map.</li>
+<li><strong>必填 / Required · <code>goal</code></strong>：描述學員完成整門課後能做到什麼，顯示在課程首頁與課綱。 / Describe what learners will be able to do after completing the course. Shown on the course home and in the curriculum.</li>
+<li><strong>必填 / Required · <code>modules</code></strong>：至少放一個模組。 / Include at least one module.</li>
+<li><strong>選填 / Optional · <code>total_hours</code>, <code>course_assets</code></strong>：可從模組加總時數，明填時需與下層一致；<a href="#assets">共用附件</a>放 <code>course_assets</code>。 / Hours can be derived from the modules; explicit totals must agree. Use <code>course_assets</code> for <a href="#assets">shared resources</a>.</li>
+<li><strong>選填 / Optional · <code>features</code></strong>：<code>handbook</code>、<code>instructor_guide</code>、<code>lab</code>、<code>quiz</code>、<code>slides</code>、<code>capstone</code> 預設開啟。要關閉請用 <code>false</code>，不是 <code>&quot;false&quot;</code>。 / These six features default to on. Use the Boolean <code>false</code>, not a string, to turn one off.</li>
+<li><strong>選填 / Optional · <code>locales</code>, <code>default_locale</code></strong>：預設為 <code>[&quot;zh-TW&quot;, &quot;en&quot;]</code>，第一個語言先顯示；自訂預設語言必須在清單內。 / Defaults to <code>[&quot;zh-TW&quot;, &quot;en&quot;]</code> with the first locale displayed first. An explicit default must be on the list.</li>
+<li><strong>選填 / Optional · <code>metadata</code>, <code>delivery_mode</code>, <code>profile</code>, <code>schema_version</code></strong>：<code>metadata</code> 可填 <code>author</code>、<code>version</code>、<code>license</code>、<code>audience</code>、<code>difficulty</code>、<code>prerequisites</code>（字串陣列）。授課方式可填 <code>classroom</code>、<code>online</code>、<code>hybrid</code>、<code>self_paced</code>。<code>profile</code> 是分類標籤，<code>schema_version</code> 若填則用 <code>2.0.0</code>。 / Use metadata for authorship, version, license, audience, difficulty and a prerequisite list. Use one of the four delivery modes shown. <code>profile</code> is a label; if present, <code>schema_version</code> is <code>2.0.0</code>.</li>
+</ul>
+<p>支援語言對照的欄位可填 <code>{&quot;zh-TW&quot;: &quot;觀察&quot;, &quot;en&quot;: &quot;Observation&quot;}</code>，每份對照須涵蓋所有宣告語言。也可用 <code>&quot;觀察 / Observation&quot;</code> 填共用文字。工具不會翻譯，網站導覽仍為中英雙語。 / Locale maps must cover every declared locale. A bilingual plain string is shared text. CourseBind does not translate; site navigation remains bilingual.</p>
+</details>
+<p><a id="stage-reference"></a></p>
+<details class="guide-branch"><summary><h3 id="section-7">階段 <code>stages[]</code>：為模組分組 / Stage groupings</h3></summary>
+
+<ul>
+<li><strong>選填 / Optional · <code>stages</code></strong>：省略時依模組的 <code>stage</code> 建立。若自行定義，每個階段須有整數 <code>id</code> 和雙語標題，並且與模組的分組一致。 / Omit to derive stages from module assignments. Explicit stages need an integer <code>id</code> and bilingual title, and must match the module groupings.</li>
+<li><strong>條件必填 / Conditional · <code>id</code></strong>：自行定義階段時必填，使用整數代號，須對應模組的 <code>stage</code>。 / Required for an explicit stage. Its integer ID must match the modules' <code>stage</code>.</li>
+<li><strong>擇一 / Choose one · <code>title_zh</code> + <code>title_en</code> 或 / or <code>title</code></strong>：自行定義階段時，填中英標題兩欄，或用一個語言對照物件。 / For an explicit stage, use the bilingual title pair or one locale map.</li>
+<li><strong>選填 / Optional · <code>hours</code>, <code>delivery_mix</code></strong>：時數可由該階段的模組加總；未核准用 <code>pending</code> 或 <code>待核准 / Pending</code>。活動配置的格式與模組相同。 / Hours can be derived from the modules in the stage; use either pending value when not approved. Delivery mix uses the same format as a module.</li>
+</ul>
+</details>
+<p><a id="module-reference"></a></p>
+<details class="guide-branch"><summary><h3 id="section-8">模組 <code>modules[]</code>：一堂課的內容 / What belongs to one lesson</h3></summary>
+
+<details class="guide-branch"><summary><h4 id="section-9">基本資料：<code>id</code>、<code>stage</code>、標題與時數 / Identity, title and hours</h4></summary>
+
+<ul>
+<li><strong>必填 / Required · <code>id</code>, <code>stage</code></strong>：<code>WX-101</code> 是 <code>WX</code> 第 1 階段第 01 課。階段 1–9、序號 01–99，ID 必須唯一並與 <code>stage</code> 相符。 / <code>WX-101</code> is stage 1, sequence 01 in <code>WX</code>. Use stages 1–9 and sequences 01–99. IDs must be unique and match <code>stage</code>.</li>
+<li><strong>擇一 / Choose one · <code>title_zh</code> + <code>title_en</code> 或 / or <code>title</code></strong>：選擇中英標題兩欄，或一個語言對照物件。不要加換行或 Markdown 連結。 / Use the bilingual title pair or one locale map. Avoid line breaks and Markdown links.</li>
+<li><strong>必填 / Required · <code>hours</code></strong>：填核准的正數，未核准則填待核准值。 / Use approved positive hours or a pending value.</li>
+<li><strong>選填 / Optional · <code>delivery_mix</code></strong>：例如 <code>{&quot;theory&quot;: 3, &quot;field&quot;: 3}</code>；已知時數須加總一致，活動名稱用小寫英文字母開頭，可含數字與底線。 / Known totals must match. Activity names start with a lowercase letter and may include digits and underscores.</li>
+</ul>
+</details>
+<details class="guide-branch"><summary><h4 id="section-10">教學內容：主題、目標、知識與案例 / Topics, outcomes, concepts and cases</h4></summary>
+
+<ul>
+<li><strong>必填 / Required · <code>topics</code>, <code>objective</code></strong>：至少列一個主題；目標寫學員能展示的成果。 / List at least one topic and state an observable outcome.</li>
+<li><strong>必填 / Required · <code>knowledge</code>, <code>case</code></strong>：分開寫原理與限制，以及一個具體的已解案例。 / Explain concepts and limits separately from a worked example.</li>
+<li><strong>必填 / Required · <code>selfcheck</code>, <code>source</code></strong>：填自查問題、可追溯的來源、版本或核准狀態。來源可能出現在學員版，不填機密。 / Include a self-check and a traceable source, version or approval status. Sources may be student-facing; omit confidential information.</li>
+</ul>
+</details>
+<details class="guide-branch"><summary><h4 id="section-11">教材和附件：<code>documents</code>、<code>assets</code> / Lesson documents and attachments</h4></summary>
+
+<ul>
+<li><strong>選填 / Optional · <code>documents</code></strong>：決定要保留、補充或取代哪一份教材。使用自訂教材不會免除其他必填欄位。見<a href="#documents">自訂文件</a>。 / Keep, append to or replace a template. Custom lessons do not waive other required fields. See <a href="#documents">custom documents</a>.</li>
+<li><strong>選填 / Optional · <code>assets</code></strong>：提供某一模組專用的圖、資料檔或講師附件；整門課共用的內容用根層 <code>course_assets</code>。見<a href="#assets">附件設定</a>。 / Attach images, data files or instructor resources for one module; use root <code>course_assets</code> for shared files. See <a href="#assets">assets</a>.</li>
+</ul>
+</details>
+<details class="guide-branch"><summary><h4 id="section-12">實驗與評量：依功能開關填寫 / Labs and assessment</h4></summary>
+
+<ul>
+<li><strong>條件必填 / Conditional · <code>exercise</code>, <code>practice</code>, <code>evidence</code>, <code>expected</code>, <code>exception</code></strong>：<code>lab</code> 開啟時必填。填不同於已解案例的練習資料、操作步驟、交付證據、講師用預期結果與例外處置。預設採桌上推演。 / Required when <code>lab</code> is on. Supply a separate exercise dataset, steps, evidence, instructor-only expected results and exception handling. Default to tabletop exercises.</li>
+<li><strong>條件必填 / Conditional · <code>qa</code></strong>：<code>quiz</code> 開啟時至少一題，答案只給講師。可用舊版 <code>[題目, 答案]</code> 或含 <code>type</code>、<code>question</code>、<code>answer</code> 的物件；題型為 <code>single_choice</code>、<code>multiple_choice</code>、<code>true_false</code>、<code>short_answer</code>、<code>scenario</code>、<code>practical</code>、<code>essay</code>。選擇題至少兩個不同的 <code>options</code>。 / Required when <code>quiz</code> is on. Supply at least one item, with instructor-only answers. Use legacy pairs or structured questions with one of the listed types. Choice questions need at least two distinct options.</li>
+<li><strong>選填 / Optional · <code>slide_questions</code></strong>：設為 <code>true</code> 可把已啟用的測驗題加入簡報，答案只進講師備註。 / Set to <code>true</code> to add enabled quiz prompts to the slides, with answers in the speaker notes only.</li>
+</ul>
+</details>
+</details>
+<p><a id="documents"></a></p>
+<h2 id="section-13">3. 自訂文件 <code>documents</code>：選角色、模式與來源 / Custom documents: role, mode and source</h2>
+<p>把 <code>documents</code> 放在要自訂的 <code>modules[]</code> 那一筆。只想改一份，就只設定那一份；其他已啟用的文件照常使用模板。</p>
+<p>Put <code>documents</code> in the module you want to customize. Configure only the files you want to change; other enabled documents still use their templates.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th><code>mode</code></th>
+  <th>何時使用 / When to use it</th>
+  <th>來源 / Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>generated</code></td>
+  <td>想保留模板；也可直接省略該角色。 / Keep the template; omitting the role does the same.</td>
+  <td>不填 / None</td>
+</tr>
+<tr>
+  <td><code>extended</code></td>
+  <td>想保留模板，再加閱讀材料、補充案例或討論。 / Keep the template and append reading, cases or discussion.</td>
+  <td><code>file</code> 或 / or <code>content</code></td>
+</tr>
+<tr>
+  <td><code>custom</code></td>
+  <td>已有完整講義，要整份取代模板。其他 JSON 欄位仍用於課綱及未被取代的輸出。 / Replace the whole document. Other JSON fields still feed the curriculum and outputs you did not replace.</td>
+  <td><code>file</code> 或 / or <code>content</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>file</code> 是 UTF-8 <code>.md</code> 檔案的相對路徑；<code>content</code> 是直接放在 JSON 裡的 Markdown。兩者擇一。角色值若直接填字串，會視為 <code>custom</code> 的內嵌內容，<strong>不是檔名</strong>。<code>custom</code> 的第一行必須以 <code># </code> 開頭；<code>extended</code> 不需另起一級標題。雙語課程請讓每個 <code>##</code> 章節內也有中英文內容。</p>
+<p><code>file</code> is a relative path to a UTF-8 <code>.md</code> file; <code>content</code> is inline Markdown. Choose one. A string supplied directly as a role's value is inline custom content, <strong>not a filename</strong>. A custom document must start with <code># </code>; an extension does not need its own level-one heading. For bilingual courses, write both languages in each <code>##</code> section.</p>
+<ul>
+<li><strong>選填 / Optional · <code>mode</code></strong>：指定 <code>generated</code>、<code>extended</code> 或 <code>custom</code>；有 <code>file</code> 或 <code>content</code> 時省略 <code>mode</code> 等同 <code>custom</code>。 / Select <code>generated</code>, <code>extended</code> or <code>custom</code>. With <code>file</code> or <code>content</code>, omitting the mode means <code>custom</code>.</li>
+<li><strong>擇一 / Choose one · <code>file</code>, <code>content</code></strong>：<code>custom</code> 與 <code>extended</code> 要填其中一個，不要同時填。<code>generated</code> 不需要兩者。 / For <code>custom</code> and <code>extended</code>, provide one, not both. <code>generated</code> needs neither.</li>
+</ul>
+<details class="guide-branch"><summary><h3 id="section-14">可選角色與預設分版 / Roles and default site editions</h3></summary>
+
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th><code>documents</code> 的鍵 / Key</th>
+  <th>生成檔名 / Output file</th>
+  <th>網站版本 / Site editions</th>
+  <th>受哪個開關控制 / Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>student_handbook</code></td>
+  <td><code>Student_Handbook.md</code></td>
+  <td>學員、講師 / Both</td>
+  <td><code>handbook</code></td>
+</tr>
+<tr>
+  <td><code>instructor_guide</code></td>
+  <td><code>Instructor_Guide.md</code></td>
+  <td>講師 / Instructor</td>
+  <td><code>instructor_guide</code></td>
+</tr>
+<tr>
+  <td><code>module_specification</code></td>
+  <td><code>Module_Specification.md</code></td>
+  <td>學員、講師 / Both</td>
+  <td>無 / None</td>
+</tr>
+<tr>
+  <td><code>presentation_outline</code></td>
+  <td><code>Presentation_Outline.md</code></td>
+  <td>講師 / Instructor</td>
+  <td><code>slides</code></td>
+</tr>
+<tr>
+  <td><code>lab_guide</code></td>
+  <td><code>Lab_Guide.md</code></td>
+  <td>學員、講師 / Both</td>
+  <td><code>lab</code></td>
+</tr>
+<tr>
+  <td><code>worksheet</code></td>
+  <td><code>lab/worksheet.md</code></td>
+  <td>學員、講師 / Both</td>
+  <td><code>lab</code></td>
+</tr>
+<tr>
+  <td><code>assessment_link</code></td>
+  <td><code>Assessment_Link.md</code></td>
+  <td>講師 / Instructor</td>
+  <td><code>quiz</code></td>
+</tr>
+<tr>
+  <td><code>practical_assessment_link</code></td>
+  <td><code>Practical_Assessment_Link.md</code></td>
+  <td>講師 / Instructor</td>
+  <td><code>lab</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>也可用表中的生成檔名當鍵，但不可同時用角色與檔名設定同一文件。不要設定已關閉的角色。學員可見的講義、規格與學習單不可包含獨立練習或題庫答案。</p>
+<p>You can use an output filename as the key instead, but do not configure the same document twice. Do not configure a disabled role. Never place independent exercise or quiz answers in a student-facing handbook, specification or worksheet.</p>
+</details>
+<details class="guide-branch"><summary><h3 id="section-15">範例：四份外部 Markdown 取代模板 / Example: replace four templates with Markdown files</h3></summary>
+
+<p>這是可放進模組的 <code>documents</code> 片段，不是完整課程。以下以 <code>WX-101</code> 示範：</p>
+<p>This is a <code>documents</code> fragment for the <code>WX-101</code> module, not a complete course:</p>
+<pre><code class="language-json">{
+  &quot;documents&quot;: {
+    &quot;instructor_guide&quot;: {&quot;mode&quot;: &quot;custom&quot;, &quot;file&quot;: &quot;WX-101/instructor_guide.md&quot;},
+    &quot;student_handbook&quot;: {&quot;mode&quot;: &quot;custom&quot;, &quot;file&quot;: &quot;WX-101/student_handbook.md&quot;},
+    &quot;module_specification&quot;: {&quot;mode&quot;: &quot;custom&quot;, &quot;file&quot;: &quot;WX-101/module_specification.md&quot;},
+    &quot;presentation_outline&quot;: {&quot;mode&quot;: &quot;custom&quot;, &quot;file&quot;: &quot;WX-101/presentation_outline.md&quot;}
+  }
+}
+</code></pre>
+<p><strong>路徑怎麼變？ / How does the path change?</strong> <code>file</code> 填的值不變，改變的是工具尋找檔案的起點。 / The <code>file</code> value stays the same; CourseBind looks for it in a different directory.</p>
+<figure class="diagram-frame" aria-label="Mermaid diagram"><svg xmlns="http://www.w3.org/2000/svg" id="md2html-diagram-2" width="100%" class="flowchart" style="max-width: 457.265625px;" viewBox="4 4 457.265625 712" role="graphics-document document" aria-roledescription="flowchart-v2" data-mermaid-version="12.4.0"><style>#md2html-diagram-2{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:16px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#md2html-diagram-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#md2html-diagram-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#md2html-diagram-2 .error-icon{fill:#552222;}#md2html-diagram-2 .error-text{fill:#552222;stroke:#552222;}#md2html-diagram-2 .edge-thickness-normal{stroke-width:1px;}#md2html-diagram-2 .edge-thickness-thick{stroke-width:3.5px;}#md2html-diagram-2 .edge-pattern-solid{stroke-dasharray:0;}#md2html-diagram-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#md2html-diagram-2 .edge-pattern-dashed{stroke-dasharray:3;}#md2html-diagram-2 .edge-pattern-dotted{stroke-dasharray:2;}#md2html-diagram-2 .marker{fill:#333333;stroke:#333333;}#md2html-diagram-2 .marker.cross{stroke:#333333;}#md2html-diagram-2 svg{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:16px;}#md2html-diagram-2 p{margin:0;}#md2html-diagram-2 .label{font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;color:#333;}#md2html-diagram-2 .cluster-label text{fill:#333;}#md2html-diagram-2 .cluster-label span{color:#333;}#md2html-diagram-2 .cluster-label span p{background-color:transparent;}#md2html-diagram-2 .label text,#md2html-diagram-2 span{fill:#333;color:#333;}#md2html-diagram-2 .node rect,#md2html-diagram-2 .node circle,#md2html-diagram-2 .node ellipse,#md2html-diagram-2 .node polygon,#md2html-diagram-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#md2html-diagram-2 .rough-node .label text,#md2html-diagram-2 .node .label text,#md2html-diagram-2 .image-shape .label,#md2html-diagram-2 .icon-shape .label{text-anchor:middle;}#md2html-diagram-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#md2html-diagram-2 .rough-node .label,#md2html-diagram-2 .node .label,#md2html-diagram-2 .image-shape .label,#md2html-diagram-2 .icon-shape .label{text-align:center;}#md2html-diagram-2 .node.clickable{cursor:pointer;}#md2html-diagram-2 .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#md2html-diagram-2 .arrowheadPath{fill:#333333;}#md2html-diagram-2 .edgePaths .path{stroke:#333333;stroke-width:1px;}#md2html-diagram-2 .flowchart-link{stroke:#333333;fill:none;}#md2html-diagram-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#md2html-diagram-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#md2html-diagram-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#md2html-diagram-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#md2html-diagram-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#md2html-diagram-2 .cluster text{fill:#333;}#md2html-diagram-2 .cluster span{color:#333;}#md2html-diagram-2 .node .collapsed-indicator{fill:#aaaa33;stroke:none;opacity:0.6;}#md2html-diagram-2 .node .collapsed-separator{stroke:#aaaa33;stroke-width:0.75px;}#md2html-diagram-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#md2html-diagram-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#md2html-diagram-2 rect.text{fill:none;stroke-width:0;}#md2html-diagram-2 .icon-shape,#md2html-diagram-2 .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#md2html-diagram-2 .icon-shape p,#md2html-diagram-2 .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#md2html-diagram-2 .icon-shape .label rect,#md2html-diagram-2 .image-shape .label rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#md2html-diagram-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#md2html-diagram-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#md2html-diagram-2 .node .neo-node{stroke:#9370DB;}#md2html-diagram-2 [data-look=&quot;neo&quot;].node rect,#md2html-diagram-2 [data-look=&quot;neo&quot;].cluster rect,#md2html-diagram-2 [data-look=&quot;neo&quot;].node polygon{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-2 [data-look=&quot;neo&quot;].swimlane.cluster rect{filter:none;}#md2html-diagram-2 [data-look=&quot;neo&quot;].node path{stroke:#9370DB;stroke-width:1px;}#md2html-diagram-2 [data-look=&quot;neo&quot;].node .outer-path{filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-2 [data-look=&quot;neo&quot;].node .neo-line path{stroke:#9370DB;filter:none;}#md2html-diagram-2 [data-look=&quot;neo&quot;].node circle{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-2 [data-look=&quot;neo&quot;].node circle .state-start{fill:#000000;}#md2html-diagram-2 [data-look=&quot;neo&quot;].icon-shape .icon{fill:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-2 [data-look=&quot;neo&quot;].icon-shape .icon-neo path{stroke:#9370DB;filter:drop-shadow(1px 2px 2px rgba(185, 185, 185, 1));}#md2html-diagram-2 :root{--mermaid-font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;}</style><g><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="md2html-diagram-2-md2html-diagram-2_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edges edgePaths"><path d="M124.6328125,132L124.6328125,244" id="md2html-diagram-2-L_draft_original_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 108 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_draft_original_0" data-points="W3sieCI6MTI0LjYzMjgxMjUsInkiOjEzMn0seyJ4IjoxMjQuNjMyODEyNSwieSI6MjQ4fV0=" data-look="neo" marker-end="url(#md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd-margin)"/><path d="M124.6328125,320L124.6328125,432.9289321881345Q124.6328125,440 131.70388031186548,440L197.66721343813452,440Q204.73828125,440 204.73828125,447.0710678118655L204.73828125,456" id="md2html-diagram-2-L_original_copy_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 206.77719116210938 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_original_copy_0" data-points="W3sieCI6MTI0LjYzMjgxMjUsInkiOjMyMH0seyJ4IjoxMjQuNjMyODEyNSwieSI6NDQwfSx7IngiOjIwNC43MzgyODEyNSwieSI6NDQwfSx7IngiOjIwNC43MzgyODEyNSwieSI6NDYwfV0=" data-look="neo" marker-end="url(#md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd-margin)"/><path d="M353.265625,332L353.265625,432.9289321881345Q353.265625,440 346.1945571881345,440L280.2312240618655,440Q273.16015625,440 273.16015625,447.0710678118655L273.16015625,456" id="md2html-diagram-2-L_course_copy_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 194.77716064453125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_course_copy_0" data-points="W3sieCI6MzUzLjI2NTYyNSwieSI6MzMyfSx7IngiOjM1My4yNjU2MjUsInkiOjQ0MH0seyJ4IjoyNzMuMTYwMTU2MjUsInkiOjQ0MH0seyJ4IjoyNzMuMTYwMTU2MjUsInkiOjQ2MH1d" data-look="neo" marker-end="url(#md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd-margin)"/><path d="M238.94921875,532L238.94921875,632" id="md2html-diagram-2-L_copy_output_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 96 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_copy_output_0" data-points="W3sieCI6MjM4Ljk0OTIxODc1LCJ5Ijo1MzJ9LHsieCI6MjM4Ljk0OTIxODc1LCJ5Ijo2MzZ9XQ==" data-look="neo" marker-end="url(#md2html-diagram-2-md2html-diagram-2_flowchart-v2-pointEnd-margin)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(124.625, 184)"><g class="label" data-id="L_draft_original_0" transform="translate(-90.9921875, -12)"><foreignObject width="181.984375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>加上 file 值 <span class="english" lang="en">Append file</span></p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(124.2109375, 396)"><g class="label" data-id="L_original_copy_0" transform="translate(-68.078125, -12)"><foreignObject width="136.15625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>create 複製 <span class="english" lang="en">Copy</span></p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(353.265625, 396)"><g class="label" data-id="L_course_copy_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>加上同一個 file 值 <span class="english" lang="en">Append the same file</span></p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(238.46484375, 584)"><g class="label" data-id="L_copy_output_0" transform="translate(-15.515625, -12)"><foreignObject width="31.03125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>sync</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="md2html-diagram-2-flowchart-draft-0" data-look="neo" transform="translate(124.6328125, 72)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"/><g class="label" style="" transform="translate(-60, -48)"><rect/><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>建立前：JSON 所在目錄 <span class="english" lang="en">Before: JSON directory</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-2-flowchart-original-1" data-look="neo" transform="translate(124.6328125, 284)"><rect class="basic label-container" style="" x="-112.6328125" y="-36" width="225.265625" height="72"/><g class="label" style="" transform="translate(-96.6328125, -24)"><rect/><foreignObject width="193.265625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>WX-101/student_handbook.md</p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-2-flowchart-copy-3" data-look="neo" transform="translate(238.94921875, 496)"><rect class="basic label-container" style="" x="-112.6328125" y="-36" width="225.265625" height="72"/><g class="label" style="" transform="translate(-96.6328125, -24)"><rect/><foreignObject width="193.265625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>inputs/WX-101/student_handbook.md</p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-2-flowchart-course-4" data-look="neo" transform="translate(353.265625, 284)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"/><g class="label" style="" transform="translate(-60, -36)"><rect/><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>建立後：課程的 inputs/ <span class="english" lang="en">After: course inputs/</span></p></span></div></foreignObject></g></g><g class="node default" id="md2html-diagram-2-flowchart-output-7" data-look="neo" transform="translate(238.94921875, 672)"><rect class="basic label-container" style="" x="-97.328125" y="-36" width="194.65625" height="72"/><g class="label" style="" transform="translate(-81.328125, -24)"><rect/><foreignObject width="162.65625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel"><p>生成教材 <span class="english" lang="en">Generated Student_Handbook.md</span></p></span></div></foreignObject></g></g></g></g></g><defs><filter id="md2html-diagram-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs><defs><filter id="md2html-diagram-2-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"/></filter></defs></svg><details><summary>查看 Mermaid 原始碼 / View Mermaid source</summary><pre><code>flowchart TD
+    draft[&quot;建立前：JSON 所在目錄 / Before: JSON directory&quot;] --&gt;|加上 file 值 / Append file| original[&quot;WX-101/student_handbook.md&quot;]
+    original --&gt;|create 複製 / Copy| copy[&quot;inputs/WX-101/student_handbook.md&quot;]
+    course[&quot;建立後：課程的 inputs/ / After: course inputs/&quot;] --&gt;|加上同一個 file 值 / Append the same file| copy
+    copy --&gt;|sync| output[&quot;生成教材 / Generated Student_Handbook.md&quot;]
+</code></pre></details></figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>時機 / When</th>
+  <th>不變的 JSON 值 / JSON value stays the same</th>
+  <th>實際檔案位置 / Where the file goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>create</code> 前 / Before <code>create</code></td>
+  <td><code>&quot;file&quot;: &quot;WX-101/student_handbook.md&quot;</code></td>
+  <td><code>my-course.json</code> 旁的 <code>WX-101/student_handbook.md</code> / Relative to <code>my-course.json</code></td>
+</tr>
+<tr>
+  <td><code>create</code> 後 / After <code>create</code></td>
+  <td><code>&quot;file&quot;: &quot;WX-101/student_handbook.md&quot;</code></td>
+  <td><code>courses/WX/inputs/WX-101/student_handbook.md</code> / Under the generated course's <code>inputs/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>create</code> 會複製來源檔進新課程的 <code>inputs/</code>，保留相對路徑與 JSON 值。日後修改新課程內那份來源，執行 <code>sync</code>。通常不要把 <code>inputs/</code> 寫進 <code>file</code>；例如填 <code>inputs/WX-101/student_handbook.md</code> 會讓獨立課程從 <code>inputs/inputs/WX-101/student_handbook.md</code> 讀取。請用 <code>/</code> 分隔，勿用絕對路徑、<code>..</code>、空白或符號連結。內嵌的 <code>content</code> 不需要檔案路徑。</p>
+<p><code>create</code> copies sources into the new course's <code>inputs/</code>, preserving the relative path and JSON value. Edit the new course's copy and run <code>sync</code>. Usually leave <code>inputs/</code> out of <code>file</code>: including it makes the standalone course look under <code>inputs/inputs/</code>. Use <code>/</code> separators, without absolute paths, <code>..</code>, spaces or symlinks. Inline <code>content</code> does not use a file path.</p>
+</details>
+<details class="guide-branch"><summary><h3 id="section-16">範例：只在模板後補一段 / Example: append to the template</h3></summary>
+
+<pre><code class="language-json">{
+  &quot;documents&quot;: {
+    &quot;student_handbook&quot;: {
+      &quot;mode&quot;: &quot;extended&quot;,
+      &quot;content&quot;: &quot;## 延伸討論 / Further discussion\n\n還有哪些缺測原因？ / What else can cause a missing reading?&quot;
+    }
+  }
+}
+</code></pre>
+</details>
+<details class="guide-branch"><summary><h3 id="section-17">簡報大綱有額外規則 / Slide outlines have extra rules</h3></summary>
+
+<p><code>custom</code> 大綱仍須以 <code># </code> 開頭，並至少有一節 <code>##</code>，節內需有投影片正文。每節從新頁開始，過長會分頁。可以用 <code>中文 / English</code> 分隔文字，<code>&gt; </code> 開頭的行只進入講師備註。若設 <code>slide_questions: true</code>，已啟用的測驗題會附在末尾，答案只放講師備註。</p>
+<p>A custom outline still starts with <code># </code> and needs at least one <code>##</code> section with visible slide text. Each section starts a new slide; longer sections paginate. Use <code>中文 / English</code> for paired text and <code>&gt; </code> for speaker notes only. With <code>slide_questions: true</code>, enabled quiz questions appear at the end and their answers stay in the notes.</p>
+<pre><code class="language-markdown"># 讀懂雨量紀錄 / Reading rainfall records
+
+## 零值與缺測 / Zero and missing data
+
+零是有效讀數。 / Zero is a valid reading.
+&gt; 請學員指出哪天沒有讀數。 / Ask learners to identify the day without a reading.
+</code></pre>
+<p><code>slides</code> 與 <code>export pptx</code> 都只補缺少的 <code>Presentation.pptx</code>，不覆寫既有簡報。若要重建，先把舊檔備份到課程外，再執行維護流程。人工核對雙語內容、版面與講師備註；檢查指令不會比較簡報與大綱的語意。可用 <code>python coursebind.py pptx &lt;PPTX 路徑&gt;</code> 單獨檢查一份，或在 VS Code 選「匯出簡報 / Export PPTX」。自訂 PPTX 版型時，保留內附範本的封面、內容版型、文字欄位與備註結構。</p>
+<p>Both <code>slides</code> and <code>export pptx</code> create missing decks only, as does <strong>Export PPTX</strong> in VS Code. To regenerate, back up the old deck outside the course before running the maintenance sequence. Review bilingual content, layout and speaker notes manually; the checker does not compare meaning. Check one deck with <code>python coursebind.py pptx &lt;path&gt;</code>. If customizing the PPTX template, preserve the cover, body layout, text fields and note structure.</p>
+</details>
+<p><a id="assets"></a></p>
+<h2 id="section-18">4. 附件 <code>assets</code>：附檔不等於改講義 / Assets: attach files without replacing a document</h2>
+<p>共用附件填根層 <code>course_assets</code>；模組專用附件填模組的 <code>assets</code>。兩者都是物件陣列。</p>
+<p>Use the root <code>course_assets</code> array for shared files and a module's <code>assets</code> array for its own files. Both are arrays of objects.</p>
+<pre><code class="language-json">{
+  &quot;assets&quot;: [
+    {
+      &quot;type&quot;: &quot;solution&quot;,
+      &quot;source&quot;: &quot;examples/reading/notes.txt&quot;,
+      &quot;target&quot;: &quot;facilitator-notes.txt&quot;,
+      &quot;editions&quot;: [&quot;instructor&quot;]
+    }
+  ]
+}
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>欄位 / Field</th>
+  <th>用法 / Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>source</code></td>
+  <td><strong>必填 / Required</strong>。路徑基準與 <code>documents.file</code> 相同：建立前相對於來源 JSON，建立後相對於 <code>inputs/</code>。 / Same path rules as <code>documents.file</code>: relative to the source JSON before creation and to <code>inputs/</code> afterward.</td>
+</tr>
+<tr>
+  <td><code>target</code></td>
+  <td><strong>必填 / Required</strong>。輸出到 <code>resources/shared/</code> 或 <code>resources/&lt;模組 ID&gt;/</code> 下的相對路徑；同範圍不可重複。 / Path under <code>resources/shared/</code> or <code>resources/&lt;module ID&gt;/</code>; unique within that scope.</td>
+</tr>
+<tr>
+  <td><code>editions</code></td>
+  <td><strong>必填 / Required</strong>。明列 <code>student</code>、<code>instructor</code> 或兩者。<code>type: &quot;solution&quot;</code> 只能給講師。 / List <code>student</code>, <code>instructor</code> or both. A solution must be instructor-only.</td>
+</tr>
+<tr>
+  <td><code>type</code></td>
+  <td><strong>選填 / Optional</strong>。標為 <code>solution</code> 時只允許出現在講師版。 / Use <code>solution</code> for instructor-only material.</td>
+</tr>
+<tr>
+  <td><code>copy</code>, <code>license</code>, <code>title_zh</code>, <code>title_en</code></td>
+  <td><strong>選填 / Optional</strong>。<code>copy</code> 預設為 <code>true</code>，設為 <code>false</code> 則不帶入附件。可記錄授權與顯示名稱。 / <code>copy</code> defaults to <code>true</code>; set it to <code>false</code> to omit the asset. Record rights and display titles when relevant.</td>
+</tr>
+</tbody>
+</table></div>
+<p>要改講義正文請用 <a href="#documents"><code>documents</code></a>，不要把 <code>.md</code>、<code>.html</code> 等當作附件。引用圖片或資料表時，建置後在兩版網站分別打開連結；二進位附件的內容與授權仍須人工檢查。</p>
+<p>Use <a href="#documents"><code>documents</code></a> for lesson text instead of attaching <code>.md</code> or <code>.html</code> files. After building, open linked images and data files in both editions. Review binary content and licensing manually.</p>
+<p><a id="maintenance"></a></p>
+<h2 id="section-19">5. 維護既有課程：該改哪個檔案？ <span>Maintenance: what should I edit?</span></h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>想改什麼 / Goal</th>
+  <th>改哪裡 / What to edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>課名、時數、目標、題目、教材索引 / Names, hours, outcomes, questions or indexes</td>
+  <td>改獨立課程的 <code>course.json</code>，不要直接改生成索引。 / Edit the standalone <code>course.json</code>, not generated indexes.</td>
+</tr>
+<tr>
+  <td>新增一堂課 / Add a lesson</td>
+  <td>在 <code>modules</code> 新增一筆，使用新的 ID，核對 <code>stage</code>、課綱與評量；若有明訂的 <code>stages</code>，一併檢查。 / Add one <code>modules</code> entry with a unique ID; check the stage, curriculum and assessment, including any explicit <code>stages</code>.</td>
+</tr>
+<tr>
+  <td>自訂講義或簡報大綱 / Custom handout or slide outline</td>
+  <td>改 <code>inputs/</code> 內的來源 Markdown 或對應 <code>documents</code> 設定。 / Edit the source Markdown under <code>inputs/</code> or its <code>documents</code> entry.</td>
+</tr>
+<tr>
+  <td>補充已生成的模組 Markdown / Add to generated module Markdown</td>
+  <td>優先用 <code>extended</code>。若保留人工增補，可在原章節加入段落與三級標題，不改一、二級章節；備份以便日後合併。 / Prefer <code>extended</code>. If retaining manual additions, add paragraphs and level-three headings without changing level-one or level-two headings, and back up your edits for future merges.</td>
+</tr>
+<tr>
+  <td>預覽單份教材 / Preview one file</td>
+  <td>在 VS Code 用「預覽目前講義」，或執行 <code>python coursebind.py preview &lt;Markdown 路徑&gt;</code>。輸出到 <code>site/preview</code> 並保留舊預覽。 / Use the VS Code preview task or the CLI. Output goes to <code>site/preview</code> without replacing earlier previews.</td>
+</tr>
+</tbody>
+</table></div>
+<p>同步前先用 Git 或備份保留人工版本。<code>.generated.json</code> 記錄上次生成檔的摘要；<strong>不要刪它來排除錯誤</strong>。如果來源和對應的輸出都改了而 <code>sync</code> 回報衝突，先比對並備份人工稿，將改動納入來源，或從備份還原上次生成版，重新同步後再人工合併。模組更名、移除或關閉已生成的功能可能刪除教材，<code>sync</code> 不會替你做；請先核對連結、評量和索引。</p>
+<p>Before syncing, commit or back up manual edits. <code>.generated.json</code> stores hashes of previously generated output; <strong>do not delete it to bypass an error</strong>. If both source and output changed and <code>sync</code> reports a conflict, compare and save the manual edit. Move the change into the source, or restore the last generated copy from a backup, sync, then merge manually. Sync does not remove outputs when a rename, deletion or disabled feature would discard them; review links, assessments and indexes first.</p>
+<p>課程首頁的教材表由資料與輸出推算；<code>keys</code> 是答案檔數，簡報份數與頁數來自現有 PPTX。若有專題，在 <code>04_Capstone_Projects/Project_Catalog.md</code> 與 <code>04_Capstone_Projects/Deliverable_Register.md</code> 使用首欄為唯一 <code>ID</code>、列首尾為 <code>|</code> 的 Markdown 表格，再同步及檢查。</p>
+<p>The course home counts keys as answer files and counts decks and slides from existing PPTX files. For capstones, use Markdown tables in the project catalog and deliverable register under <code>04_Capstone_Projects/</code>, with unique IDs in the first column and <code>|</code> at both ends of each row. Then sync and check.</p>
+<p><a id="release-checks"></a></p>
+<h2 id="section-20">6. 檢查兩版與發布前核准 <span>Verify both editions and obtain approval</span></h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>順序 / Order</th>
+  <th>檢查重點 / What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>sync</code> → <code>check</code></td>
+  <td>更新草案，核對輸出、章節、題號、索引、學員允許清單與現有簡報。 / Refresh the draft and check required outputs, sections, question IDs, indexes, student allowlists and existing decks.</td>
+</tr>
+<tr>
+  <td><code>slides</code> → <code>build</code> → <code>verify</code></td>
+  <td>補齊簡報、建置兩版、確認網站輸出是最新且符合檢查。若舊網站有人工作業，先備份整個 <code>site/</code>；直接呼叫 <code>site_builder</code> 會略過額外保護。 / Add missing decks, build both sites and verify current output. Back up <code>site/</code> if manually edited; invoking <code>site_builder</code> directly bypasses additional safeguards.</td>
+</tr>
+<tr>
+  <td><code>preflight</code></td>
+  <td>列出正式交付阻塞；非零代表仍有項目待處理，通過也不代表已核准。 / Report release blockers. A nonzero exit means work remains; success is not approval.</td>
+</tr>
+</tbody>
+</table></div>
+<p>啟用測驗時，<code>policy</code> 會另產 <code>assessment_policy.proposed.json</code>，不覆寫同名提案。新課程的政策預設 <code>pending</code>。由課程負責人實際核准後，才在 <code>assessment_policy.json</code> 記錄 <code>status: &quot;approved&quot;</code>、<code>approved_by</code>、<code>reference</code> 與逐題的正整數 <code>points</code>、<code>target_evidence_cl</code>，保留對應的 <code>course_sha256</code>。這是本機核准紀錄，不驗證身分或簽章。</p>
+<p>With quizzes enabled, <code>policy</code> writes a separate <code>assessment_policy.proposed.json</code> and refuses to overwrite an existing proposal. Policies start pending. Only after owner approval, record the approved status, reviewer, reference and positive integer scores and competency levels in <code>assessment_policy.json</code>, preserving the matching <code>course_sha256</code>. This local record does not verify identities or signatures.</p>
+<p>核准後才用 <code>banks</code> 匯出 <code>05_Assessment_and_Certification/</code> 中的講師 <code>question_bank.json</code> 與不含 <code>answer</code> 欄位的 <code>student_questions.json</code>。兩者都不會自動加入學員網站。舊版匯出若內容不同，先備份移出，再檢查並重新匯出。</p>
+<p>After approval, use <code>banks</code> to export the instructor <code>question_bank.json</code> and answer-free <code>student_questions.json</code> to <code>05_Assessment_and_Certification/</code>. Neither is automatically included in the student site. If older exports differ, back them up and move them outside the course before rechecking and exporting.</p>
+<p><strong>人工驗收 / Manual review.</strong> 自動檢查只做結構與初篩，例如雙語字元、內容長度與重複檢查，以及長度至少 16 字元的完整答案字串。它無法判定翻譯正確、答案改寫、截圖或授權。請分別抽查兩版首頁、導覽、附件、題庫與簡報，核對實驗可行性並記錄在 <code>VALIDATION.md</code>。只向學員交付已核准的 <code>site/student/</code>；不要交付整份課程、來源檔、講師版或失敗的部分建置。工具不會自動評分、發布或授證。</p>
+<p>Automated checks screen structure, bilingual text, content length, repetition and complete answer strings of at least 16 characters. They cannot establish translation accuracy or reliably spot paraphrases, screenshots or rights issues. Review home pages, navigation, attachments, question separation, decks and lab feasibility; record results in <code>VALIDATION.md</code>. Distribute only the approved <code>site/student/</code>, never the full course, sources, instructor edition or a failed partial build. The tool does not automatically grade, publish or certify.</p>
+</main></div>
+<div class="footer">CourseBind　/　Authoring.md</div>
+<script>
+document.getElementById('toggle-nav').addEventListener('click',()=>{const sidebar=document.getElementById('sidebar');sidebar.classList.toggle('hidden');document.querySelector('.shell').classList.toggle('nav-hidden',sidebar.classList.contains('hidden'));});
+</script><script>(() => {
+    const explorer = document.getElementById('json-explorer');
+    const find = selector => explorer.querySelector(selector);
+    const byId = name => find(`#json-${name}`);
+    const action = name => find(`[data-action="${name}"]`);
+    const branches = [];
+    const types = new Set();
+    const omitted = [];
+    const missing = Symbol();
+    const guides = new Map();
+    let maxDepth = 0;
+    let level = 0;
+    let selected;
+    let selectedDepth = 0;
+    const requirementLabels = new Map([
+        ['必填 / Required', 'required'],
+        ['選填 / Optional', 'optional'],
+        ['條件必填 / Conditional', 'conditional'],
+        ['擇一 / Choose one', 'choice'],
+    ]);
+
+    function listFields(group) {
+        const fields = new Map();
+        for (const entry of group.querySelectorAll('li')) {
+            for (const key of entry.querySelectorAll(':scope > strong > code')) {
+                fields.set(key.textContent, entry);
+            }
+        }
+        return fields;
+    }
+
+    function readGuide(anchor, path) {
+        const group = document.getElementById(anchor).parentElement.nextElementSibling;
+        guides.set(path, listFields(group));
+        return group;
+    }
+
+    const courseGuide = readGuide('course-reference', '$');
+    const stageGuide = readGuide('stage-reference', '$.stages[*]');
+    const moduleGuide = readGuide('module-reference', '$.modules[*]');
+    const stageFields = guides.get('$.stages[*]');
+    guides.get('$').set('stages', stageFields.get('stages'));
+    stageFields.delete('stages');
+
+    function mountReference(start, end, ...paths) {
+        const section = document.createElement('section');
+        section.className = 'json-reference';
+        section.hidden = true;
+        const afterSection = document.getElementById(end).parentElement;
+        let element = document.getElementById(start).parentElement;
+        while (element && element !== afterSection) {
+            const next = element.nextElementSibling;
+            section.append(element);
+            element = next;
+        }
+        find('.json-inspector').append(section);
+        return {section, paths, node: null};
+    }
+
+    const documentsReference = mountReference('documents', 'assets', '$.modules[*].documents');
+    const assetsReference = mountReference('assets', 'maintenance', '$.modules[*].assets', '$.course_assets');
+    const references = [documentsReference, assetsReference];
+    const referencesByPath = new Map(references.flatMap(reference => reference.paths.map(path => [path, reference])));
+    guides.set('$.modules[*].documents.student_handbook', listFields(documentsReference.section));
+    const assetFields = new Map();
+    for (const row of assetsReference.section.querySelectorAll('tbody tr')) {
+        for (const key of row.cells[0].querySelectorAll('code')) {
+            assetFields.set(key.textContent, row.cells[1]);
+        }
+    }
+    for (const path of assetsReference.paths) guides.set(`${path}[*]`, assetFields);
+
+    function typeOf(value) {
+        if (value === null) return 'Null';
+        if (Array.isArray(value)) return 'Array';
+        const type = typeof value;
+        return type[0].toUpperCase() + type.slice(1);
+    }
+
+    function select(row, key, depth, definition, activeReference) {
+        if (selected) selected.removeAttribute('aria-current');
+        row.setAttribute('aria-current', 'true');
+        selected = row;
+        selectedDepth = depth;
+        byId('key').textContent = key;
+        const description = byId('description');
+        description.previousElementSibling.hidden = description.hidden = !definition;
+        description.replaceChildren(...Array.from(definition?.childNodes ?? [], node => node.cloneNode(true)));
+        for (const reference of references) reference.section.hidden = reference !== activeReference;
+    }
+
+    function renderNode(key, value, depth, guidePath, definition = null, supplied = true, requirement = '') {
+        const type = value === missing ? '—' : typeOf(value);
+        const entries = type === 'Array' || type === 'Object' ? Object.entries(value) : [];
+        const fields = guides.get(guidePath);
+        const keys = new Set(entries.map(([name]) => name));
+        for (const name of fields?.keys() ?? []) {
+            if (!keys.has(name)) entries.push([name, name === 'stages' ? [{}] : missing]);
+        }
+        const item = document.createElement('li');
+        const reference = referencesByPath.get(guidePath);
+        if (!supplied && !reference) omitted.push(item);
+        const branch = entries.length > 0;
+        const control = document.createElement(branch ? 'summary' : 'button');
+        if (!branch) control.type = 'button';
+        const row = branch ? document.createElement('span') : control;
+        row.className = 'json-row';
+        const kind = document.createElement('span');
+        kind.className = 'json-kind';
+        kind.dataset.kind = type;
+        kind.textContent = type;
+        const preview = document.createElement('code');
+        preview.textContent = !supplied ? '範例未填 / Not supplied'
+            : type === 'Array' ? '[…]' : type === 'Object' ? '{…}' : JSON.stringify(value);
+        row.append(`${key} `);
+        if (requirementLabels.has(requirement)) {
+            const badge = document.createElement('span');
+            badge.className = 'json-requirement';
+            badge.dataset.requirement = requirementLabels.get(requirement);
+            badge.textContent = requirement;
+            row.append(badge, ' ');
+        }
+        row.append(kind, ' ', preview);
+        if (branch) control.append(row);
+        const inspect = () => select(control, key, depth, reference ? null : definition, reference);
+        if (reference && reference.paths[0] === guidePath && !reference.node) reference.node = {inspect, depth};
+        control.addEventListener('click', inspect);
+        if (branch) {
+            const details = document.createElement('details');
+            const list = document.createElement('ul');
+            branches.push({details, depth});
+            for (const [childKey, childValue] of entries) {
+                const isArray = type === 'Array';
+                const suffix = isArray ? (supplied ? `[${childKey}]` : '[*]')
+                    : /^[A-Za-z_$][\w$]*$/.test(childKey) ? `.${childKey}` : `[${JSON.stringify(childKey)}]`;
+                const childGuidePath = guidePath + (isArray ? '[*]' : suffix);
+                const field = fields?.get(childKey);
+                const childGuide = field
+                    ?? (isArray || guidePath === '$.features' ? definition : null);
+                const label = field?.querySelector(':scope > strong')?.textContent.split(' · ', 1)[0].trim();
+                const childRequirement = label ?? (guidePath === '$.features' || guidePath === '$.modules[*].documents'
+                    ? '選填 / Optional' : '');
+                list.append(renderNode(
+                    isArray ? suffix : childKey, childValue, depth + 1,
+                    childGuidePath, childGuide, supplied && keys.has(childKey), childRequirement,
+                ).item);
+            }
+            details.append(control, list);
+            item.append(details);
+        } else {
+            item.append(control);
+        }
+        maxDepth = Math.max(maxDepth, depth);
+        types.add(type);
+        return {item, inspect};
+    }
+
+    function reveal(depth) {
+        level = depth;
+        for (const branch of branches) branch.details.open = branch.depth < level;
+        if (selectedDepth > level) root.inspect();
+        byId('level').textContent = `導覽層級 / Guided level: L${level} / L${maxDepth}`;
+        action('previous').disabled = level === 0;
+        action('next').disabled = level === maxDepth;
+    }
+
+    const root = renderNode('Root', JSON.parse(document.getElementById('json-example').textContent), 0, '$',
+        courseGuide.querySelector(':scope > p'));
+    const list = document.createElement('ul');
+    list.append(root.item);
+    find('.json-nodes').append(list);
+    for (const type of ['Object', 'Array', 'String', 'Number', 'Boolean', 'Null']) {
+        if (!types.has(type)) continue;
+        const kind = document.createElement('span');
+        kind.dataset.kind = type;
+        kind.textContent = type;
+        find('.json-legend').append(kind);
+    }
+    action('previous').addEventListener('click', () => reveal(level - 1));
+    action('next').addEventListener('click', () => reveal(level + 1));
+    action('expand').addEventListener('click', () => reveal(maxDepth));
+    function showMissing(show) {
+        byId('show-missing').checked = show;
+        for (const item of omitted) item.hidden = !show;
+        if (!show && omitted.some(item => item.contains(selected))) root.inspect();
+    }
+    byId('show-missing').addEventListener('change', event => showMissing(event.target.checked));
+    action('reset').addEventListener('click', () => {
+        showMissing(false);
+        reveal(1);
+        root.inspect();
+    });
+    reveal(1);
+    root.inspect();
+    showMissing(false);
+    for (const group of [courseGuide, stageGuide, moduleGuide]) {
+        for (const heading of group.querySelectorAll('summary > [id]')) {
+            document.querySelector(`.sidebar a[href="#${heading.id}"]`)?.remove();
+        }
+        group.hidden = true;
+    }
+    explorer.hidden = false;
+
+    function revealReference(hash) {
+        const target = document.getElementById(hash.slice(1));
+        const reference = target && references.find(entry => entry.section.contains(target));
+        if (!reference?.node) return null;
+        reveal(Math.min(reference.node.depth + 1, maxDepth));
+        reference.node.inspect();
+        const subsection = target.closest('details');
+        if (subsection) subsection.open = true;
+        return target;
+    }
+
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="#"]');
+        if (link) revealReference(link.hash);
+    });
+    const followReferenceLink = () => revealReference(location.hash)?.scrollIntoView();
+    window.addEventListener('hashchange', followReferenceLink);
+    followReferenceLink();
+})();
+</script>
+</body></html>
+<!-- Generated by tooling/build_authoring.py
+Authoring.md SHA-256: 43ac846e33c88b4e8a78bc7e1f6fd2ee7f350559575a019c1366504593800f1d
+build_authoring.py SHA-256: a01f3d8d52adfe522b2f5d60b960947d7399e61c05980974a3d73b0fee5eb80c
+-->

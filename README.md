@@ -10,7 +10,7 @@
 
 CourseBind turns one bilingual course file into instructor guides, student handbooks, exercises, question banks, PowerPoint slides and two offline websites. Edit JSON directly or start with a topic in VS Code Copilot or Codex.
 
-[入門手冊 / Quick start](docs/Start_Here.html) · [AI 編寫與續作 / AI authoring](docs/AI_Authoring.md) · [欄位與維護 / Field guide](docs/Authoring.md) · [課程規格 / Course standard](docs/CourseBind_Standard.md)
+[入門手冊 / Quick start](docs/Start_Here.html) · [AI 編寫與續作 / AI authoring](docs/AI_Authoring.md) · 作者指南 / Authoring guide：[離線 HTML / Offline HTML](docs/Authoring.html) · [Markdown](docs/Authoring.md) · [課程規格 / Course standard](docs/CourseBind_Standard.md)
 
 [GitHub 發行流程 / GitHub release process](docs/Releasing.md)
 
@@ -105,8 +105,8 @@ From the course folder, open `site/student/index.html` for exercises and questio
   **Manual authoring**  In the project root, save a copy of `examples/starter/course.json` as `my-course.json`. Edit it using the field guide, then run `python coursebind.py create my-course.json courses/MyCourse`. Choose a destination that does not exist yet.
 - **AI 編寫**　Copilot 使用 `/coursebind`，Codex 使用 `$coursebind`，加上主題、學員與課程規模。兩者共用 [編寫流程](docs/ai_authoring/WORKFLOW.md)。使用的 AI 服務可能處理你提供的內容，請先確認資料適合分享。<br>
   **AI authoring**  Use `/coursebind` in Copilot or `$coursebind` in Codex, followed by the topic, audience and scope. Both use the [same workflow](docs/ai_authoring/WORKFLOW.md). Confirm that you may share your material with the AI service before submitting it.
-- **後續修訂**　直接開啟已建立的課程，閱讀 AUTHORING.md。若移到其他電腦，依該課程的 pyproject.toml 重新建立 Python 環境，勿複製虛擬環境。slides 保留既有簡報，更新後須人工複核。<br>
-  **Revisions**  Open the generated course and read `AUTHORING.md`. On another machine, rebuild the environment from the course’s `pyproject.toml` instead of copying the virtual environment. The `slides` command preserves existing decks. Review them manually after edits.
+- **後續修訂**　直接開啟已建立的課程，在瀏覽器閱讀 `Authoring.html`，或在編輯器閱讀 `AUTHORING.md`。若移到其他電腦，依該課程的 pyproject.toml 重新建立 Python 環境，勿複製虛擬環境。slides 保留既有簡報，更新後須人工複核。<br>
+  **Revisions**  In a generated course, open `Authoring.html` in a browser or read `AUTHORING.md` in an editor. On another machine, rebuild the environment from the course's `pyproject.toml` instead of copying the virtual environment. The `slides` command preserves existing decks. Review them manually after edits.
 
 ## 測試與維護 · Tests and maintenance
 
@@ -118,6 +118,9 @@ Mermaid diagrams and integration tests require Chromium. Return to the project r
 python -m playwright install chromium
 python coursebind.py test
 ```
+
+更新教材文字請改 [Markdown 來源](docs/Authoring.md)，不要手改生成的 HTML。若修改指南、互動腳本或產生器，執行 `python tooling/build_authoring.py` 重建離線 HTML，並一併提交重建結果。重建需要 Chromium；閱讀指南及建立獨立課程不需要重建。<br>
+Edit the [Markdown source](docs/Authoring.md), not the generated HTML, to update the guide text. After changing the guide, interactive script or generator, run `python tooling/build_authoring.py` and include the rebuilt HTML in the change. Regeneration needs Chromium; reading the guide or creating a standalone course does not.
 
 - [工具與檔案清單 / Tools and manifest](tooling/README.md) · [驗證紀錄 / Validation](docs/VALIDATION.md) · [第三方元件 / Third-party software](NOTICE.md)
 - 只處理可信的本機教材。將個人草稿存於 authoring/，生成的課程存於 courses/。這兩個目錄預設由 Git 忽略，請自行備份。不要將含講師解答的完整資料夾交給學員。<br>
