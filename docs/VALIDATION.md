@@ -63,3 +63,9 @@ Built the wheel from the source distribution, installed it into a fresh virtual 
 | 離線體驗 / Offline experience | 來源工作區與獨立課程均以離線 Chromium 核對手冊連結、欄位標籤、附件與自訂文件節點、兩張內嵌 SVG，以及停用 JavaScript 的備用說明。390 與 1280 像素寬度無整頁橫向溢出；未發出 HTTP 請求。 / Offline Chromium verified links, requirement badges, asset and document nodes, two inline SVG diagrams and the no-JavaScript fallback. No page-level horizontal overflow at 390 or 1280 pixels and no HTTP requests. |
 
 未發布；未在其他瀏覽器或 Markdown 預覽器驗證，也未執行人工逐頁審查。 / Nothing was published. Other browsers, Markdown previewers and manual page-by-page review were not tested.
+
+## v2.0.3 發行前驗證 · v2.0.3 release checks
+
+2026-12-28 · macOS · Python 3.12.9。27 項基線及 77 項完整測試通過。由 sdist 建置 wheel，兩個套件通過 `twine check`；確認檔名及安裝後的 CLI 版本均為 2.0.3、套件內含離線指南及範例附件，並成功建置合成示範。此處記錄的是本機發行前檢查。
+
+2026-12-28 · macOS · Python 3.12.9. All 27 baseline hashes and 77 tests passed. Built the wheel from the sdist and passed `twine check` for both. Verified matching 2.0.3 package filenames and installed CLI version, bundled offline guide and sample attachments, and a successful synthetic demo build. These are local pre-release checks.

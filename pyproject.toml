@@ -1,6 +1,6 @@
 [project]
 name = "coursebind"
-version = "2.0.2"
+version = "2.0.3"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]

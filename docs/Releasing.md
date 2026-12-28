@@ -2,9 +2,9 @@
 
 ## GitHub Release
 
-更新 pyproject.toml 的版本，並確認測試與文件已完成。將提交推送到 main 後，建立同版本標籤，例如 v2.0.0。推送標籤會執行測試、建置 wheel、原始碼發行包及合成示範 ZIP，成功後建立 GitHub Release。已存在同名 Release 時工作會失敗，請先檢查現有發行紀錄。
+同步更新 `pyproject.toml`、`coursebind.py`、`tooling/bundle.json`、`README.md` 與 `docs/Start_Here.html` 的發行版本。確認 `python coursebind.py baseline`、`python coursebind.py test`、`python -m build` 和 `python -m twine check dist/*` 通過。將提交推送到 `main` 後，再建立並推送同版本標籤。推送標籤會觸發發行工作流程：測試、建置 wheel、原始碼發行包及合成示範 ZIP，通過後建立 GitHub Release。請先確認遠端沒有同名標籤或 Release。
 
-Update the version in pyproject.toml and review tests and documentation. After pushing commits to main, create a matching tag such as v2.0.0. Pushing the tag runs tests, builds the wheel, source distribution and synthetic demo ZIP, then creates a GitHub Release. An existing release with the same tag causes the job to fail. Review the existing release before retrying.
+Keep the release version in `pyproject.toml`, `coursebind.py`, `tooling/bundle.json`, `README.md` and `docs/Start_Here.html` in sync. Run `python coursebind.py baseline`, `python coursebind.py test`, `python -m build` and `python -m twine check dist/*`. Push the release commit to `main`, then create and push a matching tag. The tag workflow runs the tests, builds the wheel, source distribution and synthetic demo ZIP, and creates a GitHub Release when those checks pass. Confirm the remote tag and release do not already exist.
 
 ## 下載與驗證 · Downloads and verification
 

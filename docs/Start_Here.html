@@ -41,12 +41,12 @@ a{color:#08716b}
 <table>
 <thead><tr><th>下載檔 / File</th><th>適合用途 / Use</th></tr></thead>
 <tbody>
-<tr><td><code>coursebind-2.0.2-py3-none-any.whl</code></td><td>安裝 CourseBind 指令工具，建立或維護自己的課程。<span class="en">Install the CourseBind CLI to create or maintain courses.</span></td></tr>
-<tr><td><code>coursebind-2.0.2.tar.gz</code></td><td>原始碼包，適合需要檢視或修改工具程式的人。<span class="en">Source package for inspecting or modifying CourseBind.</span></td></tr>
+<tr><td><code>coursebind-2.0.3-py3-none-any.whl</code></td><td>安裝 CourseBind 指令工具，建立或維護自己的課程。<span class="en">Install the CourseBind CLI to create or maintain courses.</span></td></tr>
+<tr><td><code>coursebind-2.0.3.tar.gz</code></td><td>原始碼包，適合需要檢視或修改工具程式的人。<span class="en">Source package for inspecting or modifying CourseBind.</span></td></tr>
 <tr><td><code>CourseBind-Demo.zip</code></td><td>只想看示範成果時使用。解壓後開啟其中的 <code>index.html</code>。<span class="en">For viewing the demo only. Extract it and open its <code>index.html</code>.</span></td></tr>
 </tbody>
 </table>
-<p>先到 <a href="https://github.com/bbscsj/CourseBind/releases/latest">CourseBind 最新 Release</a> 下載 <code>coursebind-2.0.2-py3-none-any.whl</code>。解壓縮後要先安裝 wheel，不能直接雙擊執行。<span class="en" lang="en">Open the <a href="https://github.com/bbscsj/CourseBind/releases/latest">latest CourseBind Release</a> and download <code>coursebind-2.0.2-py3-none-any.whl</code>. Install the wheel after downloading. Do not double-click it.</span></p>
+<p>先到 <a href="https://github.com/bbscsj/CourseBind/releases/latest">CourseBind 最新 Release</a> 下載 <code>coursebind-2.0.3-py3-none-any.whl</code>。解壓縮後要先安裝 wheel，不能直接雙擊執行。<span class="en" lang="en">Open the <a href="https://github.com/bbscsj/CourseBind/releases/latest">latest CourseBind Release</a> and download <code>coursebind-2.0.3-py3-none-any.whl</code>. Install the wheel after downloading. Do not double-click it.</span></p>
 <p>以下以 Windows PowerShell 和 macOS/Linux 為例。若使用其他終端機，請使用對應的虛擬環境啟用指令。<span class="en" lang="en">The examples below use Windows PowerShell and macOS/Linux. Use the matching virtual-environment activation command in another terminal.</span></p>
 
 <h2>第 1 步　準備 Python 環境 <span class="en" lang="en">Step 1 · Set up Python</span></h2>
@@ -67,13 +67,13 @@ source .venv/bin/activate</pre>
 <p>安裝你剛下載的 wheel。以下假設檔案在 Downloads 資料夾。如果放在其他位置，請改成實際路徑。<span class="en" lang="en">Install the wheel you downloaded. These examples assume it is in Downloads. Change the path if you saved it elsewhere.</span></p>
 <div class="command-block">
 <h3>Windows PowerShell</h3>
-<pre>python -m pip install "$HOME\Downloads\coursebind-2.0.2-py3-none-any.whl"</pre>
+<pre>python -m pip install "$HOME\Downloads\coursebind-2.0.3-py3-none-any.whl"</pre>
 </div>
 <div class="command-block">
 <h3>macOS / Linux</h3>
-<pre>python -m pip install ~/Downloads/coursebind-2.0.2-py3-none-any.whl</pre>
+<pre>python -m pip install ~/Downloads/coursebind-2.0.3-py3-none-any.whl</pre>
 </div>
-<p>確認指令可用。版本應顯示 2.0.2。<span class="en" lang="en">Confirm the command is available. The version should be 2.0.2.</span></p>
+<p>確認指令可用。版本應顯示 2.0.3。<span class="en" lang="en">Confirm the command is available. The version should be 2.0.3.</span></p>
 <pre>coursebind --version
 coursebind --help</pre>
 <div class="callout"><strong>如果找不到 coursebind</strong>，確認虛擬環境已啟用，並在同一個環境重新安裝 wheel。<span class="en" lang="en"><strong>If coursebind is not found</strong>, activate the virtual environment and install the wheel into that same environment.</span></div>

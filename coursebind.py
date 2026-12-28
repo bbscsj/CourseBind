@@ -8,7 +8,7 @@ import argparse, json, re, shutil, subprocess, sys, os, tempfile, zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '2.0.2'
+VERSION = '2.0.3'
 BUNDLE = ROOT / 'tooling' / 'runtime'
 PM = '00_Program_Management'
 MOD = '02_Training_Modules'
